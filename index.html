@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numina Romae</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&family=Noto+Kufi+Arabic:wght@700;800&display=swap">
+</head>
+<body>
+<style>
+/* Layout: one centred game console — HUD, screen (map or battle), touch pad. Deliberately one look: night-lapis frame, parchment panels, gold leaf. */
+:root{
+  --night:#151a36; --lapis:#24306a; --gold:#e3b04b; --parch:#f4e9cf; --parch2:#e8d8b2;
+  --ink:#2b2137; --terra:#b4553a; --ok:#2f8f5b; --bad:#c2412d; --muted:#6b5f73;
+  --display:"Cinzel", Georgia, serif; --body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme:dark;
+}
+html[lang="ru"]{--display:Georgia, "Times New Roman", serif}
+html[lang="ar"]{--display:"Noto Kufi Arabic", "Noto Sans Arabic", Tahoma, sans-serif; --body:"Noto Sans Arabic", Tahoma, system-ui, sans-serif}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:radial-gradient(1200px 600px at 50% -10%, #2a3570 0%, var(--night) 60%) fixed, var(--night);color:var(--parch);font-family:var(--body);font-size:16px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:12px 24px}
+#app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+button,select{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hud h1{font-family:"Cinzel", Georgia, serif;font-weight:800;font-size:1.15rem;letter-spacing:.12em;margin:0;margin-inline-end:auto;color:var(--gold)}
+.chip{background:rgba(244,233,207,.1);border:1px solid rgba(227,176,75,.35);border-radius:999px;padding:4px 10px;font-weight:700;font-size:.85rem;white-space:nowrap}
+.hbtn{background:var(--gold);color:var(--ink);border:0;border-radius:8px;padding:6px 12px;font-weight:800;font-size:.85rem}
+.hbtn.alt{background:transparent;color:var(--parch);border:1px solid rgba(244,233,207,.4)}
+.langsel{background:var(--lapis);color:var(--parch);border:1px solid rgba(244,233,207,.4);border-radius:8px;padding:5px 8px;font-weight:700;font-size:.85rem}
+.screen{position:relative;border:4px solid var(--gold);border-radius:10px;overflow:hidden;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+#cv{display:block;width:100%;height:auto;aspect-ratio:480/352;image-rendering:pixelated}
+.dialog{position:absolute;left:8px;right:8px;bottom:8px;background:var(--parch);color:var(--ink);border:3px solid var(--ink);border-radius:8px;padding:10px 14px 26px;font-size:clamp(.85rem,2.4vw,1.02rem);line-height:1.5;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.dialog b.who{display:block;font-family:var(--display);color:var(--terra);font-size:.85em;letter-spacing:.06em;margin-bottom:2px}
+.dialog .more{position:absolute;inset-inline-end:12px;bottom:6px;font-size:.78em;font-weight:800;color:var(--muted)}
+.pad{display:flex;justify-content:space-between;align-items:center;gap:12px;user-select:none;-webkit-user-select:none;touch-action:none;direction:ltr}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px}
+.dpad button,.abtn{background:var(--lapis);color:var(--parch);border:2px solid rgba(227,176,75,.5);border-radius:10px;font-size:1.2rem;font-weight:800;touch-action:none}
+.dpad button:active,.abtn:active{background:var(--gold);color:var(--ink)}
+.abtn{width:76px;height:76px;border-radius:50%;font-family:"Cinzel", Georgia, serif;font-size:1.4rem}
+.padhint{font-size:.8rem;opacity:.75;text-align:center;flex:1;min-width:0}
+html[dir="rtl"] .padhint{direction:rtl}
+.panel{background:var(--parch);color:var(--ink);border:4px solid var(--gold);border-radius:10px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.panel h2{font-family:var(--display);margin:0 0 8px;font-size:1.3rem;text-wrap:balance}
+.title{text-align:center;padding-block:28px;background:linear-gradient(180deg,var(--parch) 0%,var(--parch2) 100%)}
+.title .logo{font-family:"Cinzel", Georgia, serif;font-weight:800;font-size:clamp(2rem,8vw,3.4rem);letter-spacing:.14em;color:var(--lapis);margin:0;line-height:1.05;direction:ltr}
+.title .logo span{color:var(--terra)}
+.title .sub{margin:6px 0 14px;font-weight:700;color:var(--muted)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.langs button{background:#fff8e6;border:2px solid var(--ink);border-radius:999px;padding:5px 14px;font-weight:800;color:var(--ink)}
+.langs button[aria-pressed="true"]{background:var(--lapis);color:var(--parch)}
+.big{background:var(--lapis);color:var(--parch);border:0;border-radius:10px;padding:12px 20px;font-weight:800;font-size:1rem}
+.big.gold{background:var(--terra)}
+.starters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.starter{background:#fff8e6;border:3px solid var(--ink);border-radius:10px;padding:10px;text-align:center;color:var(--ink)}
+.starter:hover,.starter:focus-visible{border-color:var(--terra);transform:translateY(-2px)}
+.starter svg{width:96px;height:96px}
+.starter b{display:block;font-family:"Cinzel", Georgia, serif;font-size:1.1rem}
+.starter small{display:block;color:var(--muted);font-weight:700}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--lapis);color:var(--parch);letter-spacing:.03em}
+.tag.hot{background:var(--terra)}
+#battle{display:flex;flex-direction:column;border:4px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+/* Kampf: jedes Tier steht mit seiner eigenen Karte darüber in einer Spalte, links das eigene, rechts der Gegner */
+.arena{direction:ltr;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;padding:12px 12px 14px;background:linear-gradient(180deg,var(--sky1,#8fc3e8) 0%,var(--sky2,#d6ecf5) 58%,var(--grd,#8db35f) 58%,var(--grd2,#6f9a4d) 100%)}
+.fighter{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.vs{font-family:"Cinzel", Georgia, serif;font-weight:800;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:50%;width:42px;height:42px;display:grid;place-items:center;align-self:center;font-size:.9rem}
+.spr{width:min(100%,150px);position:relative}
+.spr::after{content:"";position:absolute;left:10%;right:10%;bottom:-2px;height:12%;border-radius:50%;background:rgba(0,0,0,.18);z-index:0}
+.spr svg{position:relative;z-index:1;width:100%;height:auto;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+#meS svg{transform:scaleX(-1)}
+.card{background:var(--parch);color:var(--ink);border:3px solid var(--ink);border-radius:8px;padding:5px 9px;width:100%;max-width:250px;font-size:.85rem}
+.card.mine{border-color:var(--lapis);box-shadow:0 0 0 2px var(--gold)}
+.card.foe{border-color:var(--bad)}
+html[dir="rtl"] .card{direction:rtl}
+.card .side{display:block;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card.foe .side{color:var(--bad)}.card.mine .side{color:var(--lapis)}
+.card b{font-family:"Cinzel", Georgia, serif;font-size:.95rem}
+.card .lv{float:inline-end;font-weight:800}
+.hp{height:10px;background:#d9cdb0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:4px;direction:ltr}
+.hp i{display:block;height:100%;background:var(--ok);transition:width .5s ease}
+.hp i.mid{background:#d9a21b}.hp i.low{background:var(--bad)}
+.hpn{font-size:.75rem;font-weight:800;text-align:end;font-variant-numeric:tabular-nums}
+.xp{height:4px;background:#d9cdb0;border-radius:3px;margin-top:3px;overflow:hidden;direction:ltr}.xp i{display:block;height:100%;background:var(--lapis)}
+.bpanel{background:var(--parch);color:var(--ink);padding:12px 14px 14px;border-top:4px solid var(--ink)}
+#bmsg{margin:0 0 10px;font-size:1.02rem;line-height:1.5;min-height:2.9em}
+#bmsg .q{font-weight:800;font-size:1.08rem;display:block;margin-top:4px}
+#bmsg .fb{display:block;padding:8px 10px;border-radius:8px;margin-top:6px;font-weight:700}
+#bmsg .fb.ok{background:#d7efdf;color:#1d5c3a}#bmsg .fb.no{background:#f6dcd5;color:#7d2617}
+#bmsg .ex{display:block;margin-top:6px;font-weight:500}
+#bbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bbtns button{background:#fff8e6;color:var(--ink);border:3px solid var(--ink);border-radius:8px;padding:10px;font-weight:800;text-align:start;font-size:.95rem;line-height:1.3;min-height:48px}
+#bbtns button:hover{background:#fff}
+#bbtns button.prim{background:var(--lapis);color:var(--parch)}
+#bbtns button.wide{grid-column:1/-1;text-align:center}
+#bbtns button .k{display:inline-block;min-width:1.4em;color:var(--terra)}
+#bbtns button.right{background:#bfe6cb;border-color:var(--ok)}#bbtns button.wrong{background:#f3c6bb;border-color:var(--bad)}
+@media (max-width:480px){#bbtns{grid-template-columns:1fr}.vs{width:32px;height:32px;font-size:.75rem}.arena{gap:4px;padding:8px}}
+@media (max-width:560px){.dialog{position:static;margin:0;border-width:0;border-top:3px solid var(--ink);border-radius:0;box-shadow:none}.padhint{display:none}}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#meS svg.shake{animation:shakeM .4s}
+@keyframes shakeM{0%,100%{transform:scaleX(-1) translateX(0)}25%{transform:scaleX(-1) translateX(-8px)}75%{transform:scaleX(-1) translateX(8px)}}
+.gone{opacity:0;transform:translateY(20px) scale(.6);transition:all .6s}
+.wobble{animation:wob .5s 3}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.shake,.wobble,#meS svg.shake{animation:none}.hp i{transition:none}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:#fff8e6;border:2px solid var(--ink);border-radius:8px;padding:6px 12px;font-weight:800;color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--lapis);color:var(--parch)}
+.tabs .x{margin-inline-start:auto;background:var(--terra);color:#fff;border-color:var(--terra)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mon{background:#fff8e6;border:2px solid var(--ink);border-radius:8px;padding:8px;text-align:center;min-width:0}
+.mon svg{width:72px;height:72px}
+.mon b{display:block;font-family:"Cinzel", Georgia, serif}
+.mon p{font-size:.82rem;margin:6px 0 0;text-align:start;line-height:1.4}
+.mon.unk svg{filter:brightness(0) opacity(.25)}
+.mon button{margin-top:6px;background:var(--lapis);color:var(--parch);border:0;border-radius:6px;padding:4px 8px;font-weight:700;font-size:.8rem}
+.lead{outline:3px solid var(--gold)}
+.bar{display:grid;grid-template-columns:minmax(0,190px) 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-weight:700;font-size:.9rem}
+.bar .t{height:14px;background:#d9cdb0;border-radius:7px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--ok)}
+.bar span:last-child{font-variant-numeric:tabular-nums;text-align:end}
+.wl{margin:8px 0 0;padding-inline-start:18px;font-size:.92rem;line-height:1.45}
+.wl li{margin-bottom:6px}
+.note{font-size:.85rem;color:var(--muted)}
+.cert{text-align:center}
+.cert .laurel{font-family:var(--display);font-size:2rem;color:var(--terra);margin:0}
+.confirm{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px;font-weight:700}
+</style>
+
+<div id="app">
+  <div class="hud" id="hud" hidden>
+    <h1>NUMINA ROMAE</h1>
+    <span class="chip" id="hBadges"></span>
+    <span class="chip" id="hAmph"></span>
+    <button class="hbtn" id="bMenu"></button>
+    <button class="hbtn alt" id="bMusic" aria-pressed="false"></button>
+    <select class="langsel" id="langSel" aria-label="Sprache / Language">
+      <option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option><option value="ar">العربية</option>
+    </select>
+  </div>
+
+  <section class="panel title" id="title">
+    <p class="logo">NUMINA <span>ROMAE</span></p>
+    <p class="sub" id="tSub"></p>
+    <div class="langs" id="tLangs" role="group" aria-label="Sprache / Language">
+      <button data-lang="de">Deutsch</button><button data-lang="en">English</button><button data-lang="ru">Русский</button><button data-lang="ar">العربية</button>
+    </div>
+    <div id="titleBody"></div>
+  </section>
+
+  <div id="mapWrap" hidden>
+    <div class="screen">
+      <canvas id="cv" width="960" height="704"></canvas>
+      <div class="dialog" id="dlg" hidden><b class="who" id="dlgWho"></b><span id="dlgTxt"></span><span class="more" id="dlgMore"></span></div>
+    </div>
+    <div class="pad" style="margin-top:10px">
+      <div class="dpad">
+        <span></span><button data-d="up" aria-label="▲">▲</button><span></span>
+        <button data-d="left" aria-label="◀">◀</button><span></span><button data-d="right" aria-label="▶">▶</button>
+        <span></span><button data-d="down" aria-label="▼">▼</button><span></span>
+      </div>
+      <div class="padhint" id="padHint"></div>
+      <button class="abtn" id="bA" aria-label="A">A</button>
+    </div>
+  </div>
+
+  <section id="battle" hidden>
+    <div class="arena" id="arena">
+      <div class="fighter"><div class="card mine" id="meC"></div><div class="spr" id="meS"></div></div>
+      <div class="vs">VS</div>
+      <div class="fighter"><div class="card foe" id="foeC"></div><div class="spr" id="foeS"></div></div>
+    </div>
+    <div class="bpanel"><p id="bmsg"></p><div id="bbtns"></div></div>
+  </section>
+
+  <section class="panel" id="menu" hidden></section>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SPRACHEN / LANGUAGES
+   ===================================================================== */
+const LANGS=["de","en","ru","ar"];
+let L="de";
+try{const s=localStorage.getItem("numina-lang");if(LANGS.includes(s))L=s;else{const n=(navigator.language||"de").slice(0,2);if(LANGS.includes(n))L=n;}}catch(e){}
+
+const UI={
+de:{sub:"Ein Lernabenteuer im alten Rom",cont:"Weiterspielen ({n}/4 Lorbeeren)",newgame:"Neues Spiel",tnote:"Erkunde Rom, beantworte Fragen zu den Römern und sammle 13 Numina, die Geister Roms.",starter:"Wähle dein erstes Tier",badges:"Lorbeeren {n}/4",amph:"Amphoren {n}",menu:"Menü",mon:"Musik: an",moff:"Musik: aus",hint:"Pfeiltasten oder WASD zum Laufen · Leertaste zum Sprechen · Im hohen Gras, im Wald und im Sand lauern wilde Numina",more:"weiter ▸",sign:"Schild",narrator:"Erzähler",thought:"Gedanke",map:"Spielkarte von Rom",
+ wild:"Ein wildes <b>{sp}</b> (Lv {l}) taucht auf!",lv:"Lv",sends:"<b>{who}</b> schickt <b>{sp}</b> in den Kampf!",go:"Los, <b>{sp}</b>!",what:"Was soll <b>{sp}</b> tun?",streak:"Serie: {n} richtig",atk:"Frage beantworten = Angriff",catch:"Amphore werfen ({n})",teamsw:"Tier wechseln",flee:"Fliehen",right:"Richtig!",wrong:"Leider falsch. Richtig ist: {a}",tfr:"Richtig",tff:"Falsch",mine:"Dein Tier",foe:"Gegner",
+ hit:"<b>{sp}</b> trifft mit Wissen! −{d} KP",bonus:" (Serien-Bonus!)",fainted:"<b>{sp}</b> ist erschöpft!",xp:"<b>{sp}</b> bekommt {n} Erfahrungspunkte.",lvl:"<b>{sp}</b> erreicht Level {n}!",noamph:"Du hast keine Amphoren mehr. Händlerin Livia am Forum und Händler Felix in Germanien füllen deinen Vorrat auf.",throw:"Du wirfst eine Amphore …",caught:"Gefangen! <b>{sp}</b> gehört jetzt zu deinem Team.",newcodex:"Neu im Codex: ",escaped:"Oh nein! <b>{sp}</b> ist aus der Amphore entwischt. Tipp: Je schwächer es ist, desto leichter klappt es.",whosend:"Welches Tier schickst du in den Kampf?",noneready:"Kein anderes Tier ist bereit.",back:"Zurück",fled:"Du bist sicher entkommen.",foeatk:"<b>{sp}</b> greift an! −{d} KP",lose:"Alle deine Tiere sind erschöpft. Ein Badediener bringt dich zu den Thermen. Dort erholt sich dein Team.",getbadge:"Du erhältst: <b>{b}</b>",badgeamph:" und 3 Amphoren. Lorbeeren: {n} von 4.",next:"Weiter ▸",hp:"KP",
+ tteam:"Team",tcodex:"Codex",tlearn:"Lernstand",thelp:"Hilfe",tclose:"Zurück zur Karte",team_t:"Dein Team",team_n:"Das erste Tier kämpft zuerst. Erfahrungspunkte bekommt immer das kämpfende Tier.",tofront:"Nach vorne",first:"kämpft zuerst",codex_t:"Codex der Numina · {n} von {m}",seen:"Gesehen, noch nicht gefangen.",unseen:"Noch nicht entdeckt.",learn_t:"Lernstand",learn_none:"Noch keine Fragen beantwortet. Ab ins hohe Gras!",learn_sum:"Du hast {t} Fragen beantwortet, davon <b>{r} richtig</b> ({p} %).",learn_note:"Eine Frage zählt als „gekonnt“, wenn du sie mindestens so oft richtig wie falsch beantwortet hast. Falsch beantwortete Fragen kommen im Spiel öfter dran.",review_t:"Diese Fragen solltest du wiederholen",answer:"Antwort:",total:"Alle Themen",help_t:"So spielst du",
+ help:["<b>Laufen:</b> Pfeiltasten oder WASD, auf dem Handy die Pfeile unter dem Bild.","<b>Sprechen und Schilder lesen:</b> Leertaste, Enter oder A.","<b>Kämpfen:</b> Beantworte eine Frage. Richtig heißt: dein Tier greift an. Falsch heißt: der Gegner greift an. Mehrere richtige Antworten hintereinander geben einen Serien-Bonus.","<b>Fangen:</b> Wirf eine Amphore auf ein wildes Tier. Je schwächer es ist, desto besser klappt es.","<b>Heilen:</b> bei Mutter Aurelia vor der Insula oder am Brunnen der Thermen.","<b>Ziel:</b> Hol dir 4 Lorbeerkränze von Zenturio Rufus, Baumeister Vitus, Matrona Cornelia und Lanista Brutus. Dann wartet die Kaiserliche Prüfung auf dem Kapitol.","Im Kampf kannst du Antworten auch mit den Tasten 1 bis 4 wählen."],
+ saved:"Der Spielstand wird in diesem Browser gespeichert.",reset:"Neues Spiel beginnen",really:"Wirklich alles löschen?",yes:"Ja, neu anfangen",no:"Nein",cert_h:"Prüfung bestanden!",cert_p:"Du hast die Kaiserliche Prüfung mit Fragen zu allen Themen gemeistert.",cert_s:"<b>{r}</b> von <b>{t}</b> Fragen richtig ({p} %) · <b>{c}</b> von {m} Numina gefangen",cert_n:"Schau unter „Lernstand“, welche Fragen du noch wiederholen solltest. Du kannst weiterspielen und alle Numina sammeln.",cont2:"Weiterspielen",fountain:"Brunnen der Thermen",
+ all4:"Du hast alle vier Lorbeerkränze! Geh zu Priesterin Minerva am Kapitol, nördlich vom Forum."},
+en:{sub:"A learning adventure in ancient Rome",cont:"Continue ({n}/4 laurels)",newgame:"New game",tnote:"Explore Rome, answer questions about the Romans and collect 13 Numina, the spirits of Rome.",starter:"Choose your first animal",badges:"Laurels {n}/4",amph:"Amphorae {n}",menu:"Menu",mon:"Music: on",moff:"Music: off",hint:"Arrow keys or WASD to walk · Space to talk · Wild Numina hide in tall grass, forest and sand",more:"next ▸",sign:"Sign",narrator:"Narrator",thought:"Thought",map:"Game map of Rome",
+ wild:"A wild <b>{sp}</b> (Lv {l}) appears!",lv:"Lv",sends:"<b>{who}</b> sends out <b>{sp}</b>!",go:"Go, <b>{sp}</b>!",what:"What should <b>{sp}</b> do?",streak:"Streak: {n} correct",atk:"Answer a question = attack",catch:"Throw amphora ({n})",teamsw:"Switch animal",flee:"Run away",right:"Correct!",wrong:"Not quite. The right answer is: {a}",tfr:"True",tff:"False",mine:"Your animal",foe:"Opponent",
+ hit:"<b>{sp}</b> strikes with knowledge! −{d} HP",bonus:" (streak bonus!)",fainted:"<b>{sp}</b> is exhausted!",xp:"<b>{sp}</b> gains {n} experience points.",lvl:"<b>{sp}</b> reaches level {n}!",noamph:"You have no amphorae left. Trader Livia at the Forum and trader Felix in Germania will refill them.",throw:"You throw an amphora …",caught:"Caught! <b>{sp}</b> is now part of your team.",newcodex:"New in the Codex: ",escaped:"Oh no! <b>{sp}</b> escaped from the amphora. Tip: the weaker it is, the easier it gets.",whosend:"Which animal will you send into battle?",noneready:"No other animal is ready.",back:"Back",fled:"You got away safely.",foeatk:"<b>{sp}</b> attacks! −{d} HP",lose:"All your animals are exhausted. A bath attendant takes you to the baths, where your team recovers.",getbadge:"You receive: <b>{b}</b>",badgeamph:" and 3 amphorae. Laurels: {n} of 4.",next:"Next ▸",hp:"HP",
+ tteam:"Team",tcodex:"Codex",tlearn:"Progress",thelp:"Help",tclose:"Back to the map",team_t:"Your team",team_n:"The first animal fights first. Experience always goes to the animal that fights.",tofront:"Move to front",first:"fights first",codex_t:"Codex of Numina · {n} of {m}",seen:"Seen, not caught yet.",unseen:"Not discovered yet.",learn_t:"Learning progress",learn_none:"No questions answered yet. Off to the tall grass!",learn_sum:"You answered {t} questions, <b>{r} correct</b> ({p} %).",learn_note:"A question counts as “mastered” once you have answered it correctly at least as often as wrongly. Questions you get wrong come up more often.",review_t:"Questions to review",answer:"Answer:",total:"All topics",help_t:"How to play",
+ help:["<b>Walk:</b> arrow keys or WASD; on a phone, the arrows below the picture.","<b>Talk and read signs:</b> space, Enter or A.","<b>Battle:</b> answer a question. Right means your animal attacks. Wrong means the opponent attacks. Several right answers in a row give a streak bonus.","<b>Catch:</b> throw an amphora at a wild animal. The weaker it is, the better it works.","<b>Heal:</b> with Mother Aurelia outside the insula or at the fountain of the baths.","<b>Goal:</b> win 4 laurel wreaths from Centurion Rufus, master builder Vitus, Matron Cornelia and Lanista Brutus. Then the Imperial Exam awaits on the Capitol.","In battle you can also pick answers with the keys 1 to 4."],
+ saved:"Your progress is saved in this browser.",reset:"Start a new game",really:"Really delete everything?",yes:"Yes, start over",no:"No",cert_h:"Exam passed!",cert_p:"You mastered the Imperial Exam with questions on every topic.",cert_s:"<b>{r}</b> of <b>{t}</b> questions correct ({p} %) · <b>{c}</b> of {m} Numina caught",cert_n:"Check “Progress” to see which questions to review. You can keep playing and collect all Numina.",cont2:"Keep playing",fountain:"Fountain of the baths",
+ all4:"You have all four laurel wreaths! Go to Priestess Minerva at the Capitol, north of the Forum."},
+ru:{sub:"Учебное приключение в Древнем Риме",cont:"Продолжить ({n}/4 венков)",newgame:"Новая игра",tnote:"Исследуй Рим, отвечай на вопросы о римлянах и собери 13 Нумин — духов Рима.",starter:"Выбери своего первого зверя",badges:"Венки {n}/4",amph:"Амфоры {n}",menu:"Меню",mon:"Музыка: вкл",moff:"Музыка: выкл",hint:"Стрелки или WASD — ходить · Пробел — говорить · Дикие Нумины прячутся в траве, в лесу и на песке",more:"далее ▸",sign:"Табличка",narrator:"Рассказчик",thought:"Мысль",map:"Карта Рима",
+ wild:"Появляется дикий <b>{sp}</b> (ур. {l})!",lv:"Ур.",sends:"<b>{who}</b> выпускает <b>{sp}</b>!",go:"Вперёд, <b>{sp}</b>!",what:"Что делать <b>{sp}</b>?",streak:"Серия: {n} верно",atk:"Ответить на вопрос = атака",catch:"Бросить амфору ({n})",teamsw:"Сменить зверя",flee:"Сбежать",right:"Верно!",wrong:"Неверно. Правильный ответ: {a}",tfr:"Верно",tff:"Неверно",mine:"Твой зверь",foe:"Противник",
+ hit:"<b>{sp}</b> бьёт знанием! −{d} ОЗ",bonus:" (бонус за серию!)",fainted:"<b>{sp}</b> выбился из сил!",xp:"<b>{sp}</b> получает {n} очков опыта.",lvl:"<b>{sp}</b> достигает уровня {n}!",noamph:"Амфоры закончились. Торговка Ливия на форуме и торговец Феликс в Германии пополнят запас.",throw:"Ты бросаешь амфору …",caught:"Поймано! <b>{sp}</b> теперь в твоей команде.",newcodex:"Новое в кодексе: ",escaped:"Ой! <b>{sp}</b> выскользнул из амфоры. Совет: чем он слабее, тем легче поймать.",whosend:"Какого зверя ты выпустишь в бой?",noneready:"Других готовых зверей нет.",back:"Назад",fled:"Ты благополучно сбежал.",foeatk:"<b>{sp}</b> атакует! −{d} ОЗ",lose:"Все твои звери выбились из сил. Банщик отводит тебя в термы, там команда отдыхает.",getbadge:"Ты получаешь: <b>{b}</b>",badgeamph:" и 3 амфоры. Венков: {n} из 4.",next:"Далее ▸",hp:"ОЗ",
+ tteam:"Команда",tcodex:"Кодекс",tlearn:"Прогресс",thelp:"Помощь",tclose:"Назад к карте",team_t:"Твоя команда",team_n:"Первый зверь сражается первым. Опыт получает тот, кто сражается.",tofront:"Вперёд",first:"сражается первым",codex_t:"Кодекс Нумин · {n} из {m}",seen:"Встречен, ещё не пойман.",unseen:"Ещё не найден.",learn_t:"Прогресс в учёбе",learn_none:"Пока нет ответов. Скорее в высокую траву!",learn_sum:"Ты ответил на {t} вопросов, из них <b>{r} верно</b> ({p} %).",learn_note:"Вопрос считается «выученным», если верных ответов не меньше, чем неверных. Вопросы с ошибками попадаются чаще.",review_t:"Эти вопросы стоит повторить",answer:"Ответ:",total:"Все темы",help_t:"Как играть",
+ help:["<b>Ходить:</b> стрелки или WASD, на телефоне — стрелки под картинкой.","<b>Говорить и читать таблички:</b> пробел, Enter или A.","<b>Бой:</b> ответь на вопрос. Верно — твой зверь атакует. Неверно — атакует противник. Несколько верных ответов подряд дают бонус за серию.","<b>Ловить:</b> брось амфору в дикого зверя. Чем он слабее, тем лучше получится.","<b>Лечить:</b> у мамы Аврелии перед инсулой или у фонтана терм.","<b>Цель:</b> получи 4 лавровых венка у центуриона Руфа, зодчего Вита, матроны Корнелии и ланисты Брута. Потом тебя ждёт Императорское испытание на Капитолии.","В бою ответы можно выбирать и клавишами 1–4."],
+ saved:"Прогресс сохраняется в этом браузере.",reset:"Начать новую игру",really:"Точно всё удалить?",yes:"Да, начать заново",no:"Нет",cert_h:"Испытание пройдено!",cert_p:"Ты прошёл Императорское испытание с вопросами по всем темам.",cert_s:"<b>{r}</b> из <b>{t}</b> вопросов верно ({p} %) · поймано <b>{c}</b> из {m} Нумин",cert_n:"Загляни в «Прогресс», чтобы увидеть, что повторить. Можно играть дальше и собрать всех Нумин.",cont2:"Играть дальше",fountain:"Фонтан у терм",
+ all4:"У тебя все четыре венка! Иди к жрице Минерве на Капитолий, к северу от форума."},
+ar:{sub:"مغامرة تعليمية في روما القديمة",cont:"متابعة اللعب ({n}/4 أكاليل)",newgame:"لعبة جديدة",tnote:"استكشف روما، وأجب عن أسئلة حول الرومان، واجمع 13 «نومينا»، أرواح روما.",starter:"اختر حيوانك الأول",badges:"أكاليل {n}/4",amph:"جرار {n}",menu:"القائمة",mon:"الموسيقى: تشغيل",moff:"الموسيقى: إيقاف",hint:"الأسهم أو WASD للمشي · زر المسافة للتحدّث · تختبئ النومينا البرّية في العشب الطويل والغابة والرمال",more:"التالي ◂",sign:"لافتة",narrator:"الراوي",thought:"فكرة",map:"خريطة روما",
+ wild:"ظهر <b>{sp}</b> برّي (المستوى {l})!",lv:"مستوى",sends:"<b>{who}</b> يرسل <b>{sp}</b> إلى المعركة!",go:"هيا يا <b>{sp}</b>!",what:"ماذا يفعل <b>{sp}</b>؟",streak:"سلسلة: {n} صحيحة",atk:"أجب عن سؤال = هجوم",catch:"ارمِ جرّة ({n})",teamsw:"تبديل الحيوان",flee:"اهرب",right:"صحيح!",wrong:"للأسف خطأ. الإجابة الصحيحة: {a}",tfr:"صحيح",tff:"خطأ",mine:"حيوانك",foe:"الخصم",
+ hit:"<b>{sp}</b> يضرب بالمعرفة! −{d} نقاط",bonus:" (مكافأة السلسلة!)",fainted:"<b>{sp}</b> أُنهِك!",xp:"<b>{sp}</b> يحصل على {n} نقطة خبرة.",lvl:"<b>{sp}</b> يصل إلى المستوى {n}!",noamph:"لم يبقَ معك جرار. التاجرة ليفيا في الفوروم والتاجر فيليكس في بلاد الجرمان يملآن مخزونك.",throw:"ترمي جرّة …",caught:"أمسكته! <b>{sp}</b> صار الآن في فريقك.",newcodex:"جديد في الدليل: ",escaped:"يا للأسف! هرب <b>{sp}</b> من الجرّة. نصيحة: كلّما كان أضعف كان الإمساك به أسهل.",whosend:"أيّ حيوان سترسل إلى المعركة؟",noneready:"لا يوجد حيوان آخر جاهز.",back:"رجوع",fled:"هربت بسلام.",foeatk:"<b>{sp}</b> يهاجم! −{d} نقاط",lose:"كل حيواناتك أُنهكت. يأخذك عامل الحمّام إلى الحمّامات حيث يستعيد فريقك قوّته.",getbadge:"حصلت على: <b>{b}</b>",badgeamph:" و3 جرار. الأكاليل: {n} من 4.",next:"التالي ◂",hp:"نقاط",
+ tteam:"الفريق",tcodex:"الدليل",tlearn:"التقدّم",thelp:"مساعدة",tclose:"العودة إلى الخريطة",team_t:"فريقك",team_n:"الحيوان الأول يقاتل أولاً، ونقاط الخبرة يحصل عليها من يقاتل.",tofront:"إلى المقدّمة",first:"يقاتل أولاً",codex_t:"دليل النومينا · {n} من {m}",seen:"شوهد، ولم يُمسك بعد.",unseen:"لم يُكتشف بعد.",learn_t:"تقدّم التعلّم",learn_none:"لم تُجب عن أي سؤال بعد. هيا إلى العشب الطويل!",learn_sum:"أجبت عن {t} سؤالاً، منها <b>{r} صحيحة</b> ({p}٪).",learn_note:"يُحسب السؤال «متقَناً» إذا كانت إجاباتك الصحيحة عليه لا تقلّ عن الخاطئة. الأسئلة التي أخطأت فيها تظهر أكثر.",review_t:"أسئلة يجب أن تراجعها",answer:"الإجابة:",total:"كل المواضيع",help_t:"طريقة اللعب",
+ help:["<b>المشي:</b> بالأسهم أو WASD، وعلى الهاتف بالأسهم تحت الصورة.","<b>التحدّث وقراءة اللافتات:</b> زر المسافة أو Enter أو A.","<b>المعركة:</b> أجب عن سؤال. الإجابة الصحيحة تعني أن حيوانك يهاجم، والخاطئة تعني أن الخصم يهاجم. عدة إجابات صحيحة متتالية تعطي مكافأة السلسلة.","<b>الإمساك:</b> ارمِ جرّة على حيوان برّي. كلّما كان أضعف نجح ذلك أكثر.","<b>العلاج:</b> عند الأم أوريليا أمام الإنسولا أو عند نافورة الحمّامات.","<b>الهدف:</b> اجمع 4 أكاليل غار من قائد المئة روفوس والبنّاء فيتوس والسيدة كورنيليا ومدرّب المجالدين بروتوس. بعدها ينتظرك الاختبار الإمبراطوري على الكابيتول.","في المعركة يمكنك أيضاً اختيار الإجابات بالأرقام من 1 إلى 4."],
+ saved:"يُحفظ تقدّمك في هذا المتصفّح.",reset:"ابدأ لعبة جديدة",really:"هل تريد حذف كل شيء فعلاً؟",yes:"نعم، ابدأ من جديد",no:"لا",cert_h:"نجحت في الاختبار!",cert_p:"لقد أتقنت الاختبار الإمبراطوري بأسئلة في كل المواضيع.",cert_s:"<b>{r}</b> من <b>{t}</b> أسئلة صحيحة ({p}٪) · أمسكت <b>{c}</b> من {m} نومينا",cert_n:"انظر في «التقدّم» لترى الأسئلة التي تحتاج مراجعة. يمكنك متابعة اللعب وجمع كل النومينا.",cont2:"تابع اللعب",fountain:"نافورة الحمّامات",
+ all4:"معك أكاليل الغار الأربعة! اذهب إلى الكاهنة مينيرفا على الكابيتول، شمال الفوروم."}
+};
+/* Fachbegriffe bleiben in jeder Sprache deutsch; beim ersten Vorkommen steht die Übersetzung in Klammern daneben */
+const PA="(?:[وبلفك]?ال|[وبلفك])?";
+const GLOSS={
+en:[["legionar(?:y|ies)","Legionär"],["legions?","Legion"],["forts?","Kastell"],["centurions?","Zenturio"],["thermopoli(?:um|a)","Thermopolium"],["thermae|baths","Thermen"],["aqueducts?","Aquädukt"],["hypocausts?","Hypokaustum"],["Curia","Kurie"],["Senate","Senat"],["Colosseum","Kolosseum"],["Capitol","Kapitol"],["latrines?","Latrine"],["Germanic (?:peoples?|tribes)","Germanen"],["provinces?","Provinz"],["rhetoric|public speaking","Rhetorik"],["slaves?","Sklave"],["amphor(?:a|ae)","Amphore"],["gladiators?","Gladiator"],["insulae?","Insula"],["domus","Domus"],["atrium","Atrium"],["familia","Familia"]],
+ru:[["легионер\\p{L}*","Legionär"],["легион(?!ер)\\p{L}*","Legion"],["кастелл\\p{L}*|крепост\\p{L}*","Kastell"],["лимес\\p{L}*","Limes"],["гладиус\\p{L}*","Gladius"],["пилум\\p{L}*","Pilum"],["скутум\\p{L}*","Scutum"],["калиг\\p{L}*","Caligae"],["центурион\\p{L}*","Zenturio"],["термополи\\p{L}*","Thermopolium"],["терм(?:ы|ах|ам|ами)?","Thermen"],["акведук\\p{L}*","Aquädukt"],["гипокауст\\p{L}*","Hypokaustum"],["Римск\\p{L}*\\s+форум\\p{L}*","Forum Romanum"],["форум\\p{L}*","Forum"],["кури(?:я|и|ю|ей)","Kurie"],["сенат(?:а|е|ом|у)?","Senat"],["Колизе\\p{L}*","Kolosseum"],["Больш\\p{L}*\\s+цирк\\p{L}*","Circus Maximus"],["цирк\\p{L}*","Circus"],["Капитоли\\p{L}*","Kapitol"],["инсул\\p{L}*","Insula"],["домус\\p{L}*","Domus"],["атри(?:й|и|е|ем|я)","Atrium"],["латрин\\p{L}*","Latrine"],["семь(?:я|и|е|ю|ей)","Familia"],["гладиатор\\p{L}*","Gladiator"],["ланист\\p{L}*","Lanista"],["амфор\\p{L}*","Amphore"],["германц\\p{L}*","Germanen"],["Германи\\p{L}*","Germanien"],["провинци\\p{L}*","Provinz"],["ритори\\p{L}*|ораторск\\p{L}*\\s+искусств\\p{L}*","Rhetorik"],["раб(?:ы|ов|ам|ами|ах|а|у|ом|е)?","Sklave"],["Тибр\\p{L}*","Tiber"],["Лаци\\p{L}*","Latium"]],
+ar:[["جن(?:دي|ود) الفيلق","Legionär"],[PA+"فيلق\\p{L}*","Legion"],[PA+"حص(?:ن|ون)","Kastell"],[PA+"ليمس","Limes"],["غلاديوس","Gladius"],["بيلوم","Pilum"],["سكوتوم","Scutum"],["كاليغاي","Caligae"],["قائد المئة","Zenturio"],[PA+"ثيرموبولي(?:وم|ا)","Thermopolium"],[PA+"حمّ?ام(?:ات)?","Thermen"],["قن(?:اة|وات) (?:ال)?مياه|"+PA+"أكوادكت","Aquädukt"],[PA+"هيبوكوست","Hypokaustum"],[PA+"فوروم الروماني","Forum Romanum"],[PA+"فوروم","Forum"],[PA+"كوريا","Kurie"],["مجلس الشيوخ","Senat"],[PA+"كولوسيوم","Kolosseum"],[PA+"سيرك الأكبر","Circus Maximus"],[PA+"سيرك","Circus"],[PA+"كابيتول","Kapitol"],[PA+"إنسول\\p{L}*","Insula"],[PA+"دوموس","Domus"],[PA+"أتريوم","Atrium"],[PA+"لاترينا|"+PA+"مراحيض العامة|"+PA+"مرحاض العام","Latrine"],["باتر فاميلياس","pater familias"],["ماتر فاميلياس","mater familias"],["ربّ(?:ة)? (?:ال)?(?:عائلة|بيت)","pater familias"],[PA+"عائل\\p{L}*","Familia"],["[وبلفك]?مدرّب المجالدين","Lanista"],[PA+"مجالد\\p{L}*","Gladiator"],[PA+"جرّ?(?:ة|ار)\\p{L}*","Amphore"],["بلاد الجرمان","Germanien"],[PA+"جرمان\\p{L}*","Germanen"],[PA+"ولاي(?:ة|ات)","Provinz"],["فنّ الخطابة|"+PA+"بلاغة","Rhetorik"],[PA+"عبيد|"+PA+"عبد","Sklave"],["نهر التيبر|"+PA+"تيبر","Tiber"],["لاتيوم","Latium"]]};
+const GRX={};
+function G(s){if(L==="de"||typeof s!=="string"||!GLOSS[L])return s;
+ let rx=GRX[L];if(!rx){const list=GLOSS[L];rx=GRX[L]={list,re:new RegExp(list.map(e=>"(?<![\\p{L}\\p{M}])("+e[0].replace(/\\p\{L\}\*/g,"[\\p{L}\\p{M}]*")+")(?![\\p{L}\\p{M}])").join("|"),"giu")};}
+ const used=new Set();
+ return s.replace(rx.re,(...a)=>{const m=a[0],off=a[rx.list.length+1],str=a[rx.list.length+2];let k=0;for(let i=0;i<rx.list.length;i++)if(a[i+1]!==undefined){k=i;break;}
+  const de=rx.list[k][1];if(m.toLowerCase()===de.toLowerCase())return de;
+  if(str[off-1]==="("&&str[off+m.length]===")")return de;
+  if(used.has(de))return de;used.add(de);return de+" ("+m+")";});}
+const GX=v=>Array.isArray(v)?v.map(G):G(v);
+function T(k,v){let s=(UI[L]&&UI[L][k]!==undefined)?UI[L][k]:UI.de[k];if(v&&typeof s==="string")s=s.replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m);
+ if(Array.isArray(s))return s.map(G);if(typeof s==="string"&&s.length>40)return G(s);return s;}
+function fmt(s,v){return s.replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m);}
+
+const TOPICS={
+de:{legion:"Legion & Militär",bauwerke:"Bauwerke Roms",wohnen:"Wohnen & Alltag",familie:"Familie & Kindheit",spiele:"Spiele & Gladiatoren",sage:"Gründung Roms",handel:"Germanen, Handel & Sprache"},
+en:{legion:"Legion & army",bauwerke:"Buildings of Rome",wohnen:"Housing & daily life",familie:"Family & childhood",spiele:"Games & gladiators",sage:"Founding of Rome",handel:"Germanic peoples, trade & language"},
+ru:{legion:"Легион и армия",bauwerke:"Постройки Рима",wohnen:"Жильё и быт",familie:"Семья и детство",spiele:"Игры и гладиаторы",sage:"Основание Рима",handel:"Германцы, торговля и язык"},
+ar:{legion:"الفيلق والجيش",bauwerke:"مباني روما",wohnen:"السكن والحياة اليومية",familie:"العائلة والطفولة",spiele:"الألعاب والمجالدون",sage:"تأسيس روما",handel:"الجرمان والتجارة واللغة"}};
+const TOPIC_KEYS=Object.keys(TOPICS.de);
+const topic=k=>G(TOPICS[L][k]);
+
+/* =====================================================================
+   FRAGEN (Stoff aus „Rom 1“, eigene Formulierungen) – [Frage, Antworten (erste = richtig) oder "R"/"F", Erklärung]
+   ===================================================================== */
+const Q=[];
+function q(t,core,de,en,ru,ar){Q.push({id:Q.length,t,core:!!core,x:{de,en,ru,ar}});}
+// ---------- Legion ----------
+q("legion",1,["Was war ein Legionär?",["ein Berufssoldat der römischen Armee","ein Kämpfer in der Arena","ein Mitglied des Senats","ein Händler am Limes"],"Legionäre waren Berufssoldaten. Sie dienten viele Jahre in einer Legion."],
+ ["What was a legionary?",["a professional soldier in the Roman army","a fighter in the arena","a member of the Senate","a trader at the Limes"],"Legionaries were professional soldiers. They served for many years in a legion."],
+ ["Кто такой легионер?",["профессиональный солдат римской армии","боец на арене","член сената","торговец на лимесе"],"Легионеры были профессиональными солдатами. Они много лет служили в легионе."],
+ ["من هو جندي الفيلق؟",["جندي محترف في الجيش الروماني","مقاتل في الحلبة","عضو في مجلس الشيوخ","تاجر عند الليمس"],"كان جنود الفيلق جنوداً محترفين، وخدموا سنوات طويلة في الفيلق."]);
+q("legion",1,["Ein Legionär trug sein ganzes Gepäck selbst. Wie schwer war es ungefähr?",["mehr als 40 kg","ungefähr 5 kg","ungefähr 15 kg","mehr als 100 kg"],"Kleidung, Waffen, Werkzeug und Essen wogen zusammen über 40 kg. Darum mussten Legionäre sehr kräftig sein."],
+ ["A legionary carried all his gear himself. About how heavy was it?",["more than 40 kg","about 5 kg","about 15 kg","more than 100 kg"],"Clothes, weapons, tools and food weighed over 40 kg together. That is why legionaries had to be very strong."],
+ ["Легионер сам нёс всё своё снаряжение. Сколько оно примерно весило?",["больше 40 кг","около 5 кг","около 15 кг","больше 100 кг"],"Одежда, оружие, инструменты и еда вместе весили больше 40 кг. Поэтому легионеры должны были быть очень сильными."],
+ ["كان جندي الفيلق يحمل أمتعته بنفسه. كم كان وزنها تقريباً؟",["أكثر من 40 كغ","حوالي 5 كغ","حوالي 15 كغ","أكثر من 100 كغ"],"الملابس والأسلحة والأدوات والطعام كانت تزن معاً أكثر من 40 كغ، لذلك كان على الجنود أن يكونوا أقوياء جداً."]);
+q("legion",1,["Für wie lange reichte das Essen im Gepäck eines Legionärs?",["für etwa 3 Tage","für 1 Tag","für 2 Wochen","für einen Monat"],"Im Gepäck war Essen für etwa 3 Tage, zum Beispiel Getreide und Speck. Gekocht wurde mit Kesseln und Pfannen aus Bronze."],
+ ["How long did the food in a legionary's pack last?",["about 3 days","1 day","2 weeks","a month"],"The pack held food for about 3 days, for example grain and bacon. They cooked with bronze pots and pans."],
+ ["На сколько дней хватало еды в мешке легионера?",["примерно на 3 дня","на 1 день","на 2 недели","на месяц"],"В мешке была еда примерно на 3 дня, например зерно и сало. Готовили в бронзовых котлах и на сковородах."],
+ ["كم يوماً كان يكفي الطعام في حقيبة جندي الفيلق؟",["حوالي 3 أيام","يوماً واحداً","أسبوعين","شهراً كاملاً"],"كان في الحقيبة طعام يكفي حوالي 3 أيام، مثل الحبوب ولحم الخنزير المقدّد. وكانوا يطبخون في قدور ومقالٍ من البرونز."]);
+q("legion",1,["Warum hatte ein Legionär Spaten und Spitzhacke dabei?",["um Lager und Straßen zu bauen","um in der Arena zu kämpfen","um Gold zu suchen","um Brot zu backen"],"Legionäre waren auch Bauarbeiter: Jeden Abend legten sie ein Marschlager mit Graben und Wall an."],
+ ["Why did a legionary carry a spade and a pickaxe?",["to build camps and roads","to fight in the arena","to search for gold","to bake bread"],"Legionaries were also builders: every evening they dug a marching camp with a ditch and a wall."],
+ ["Зачем легионер носил с собой лопату и кирку?",["чтобы строить лагеря и дороги","чтобы сражаться на арене","чтобы искать золото","чтобы печь хлеб"],"Легионеры были и строителями: каждый вечер они строили походный лагерь со рвом и валом."],
+ ["لماذا كان جندي الفيلق يحمل مجرفة ومعولاً؟",["لبناء المعسكرات والطرق","للقتال في الحلبة","للبحث عن الذهب","لخَبز الخبز"],"كان الجنود بنّائين أيضاً: كل مساء كانوا يبنون معسكراً محاطاً بخندق وسور ترابي."]);
+q("legion",0,["Wie hieß das Kurzschwert der Legionäre?",["Gladius","Pilum","Scutum","Galea"],"Der Gladius war die wichtigste Nahkampfwaffe, gut für den Kampf auf engem Raum."],
+ ["What was the legionaries' short sword called?",["gladius","pilum","scutum","galea"],"The gladius was the main weapon for close combat, good for fighting in tight spaces."],
+ ["Как назывался короткий меч легионеров?",["гладиус","пилум","скутум","галеа"],"Гладиус был главным оружием ближнего боя, удобным в тесноте."],
+ ["ما اسم السيف القصير لجنود الفيلق؟",["غلاديوس","بيلوم","سكوتوم","غاليا"],"كان الغلاديوس السلاح الأهم في القتال القريب، ومناسباً للقتال في مكان ضيّق."]);
+q("legion",0,["Was ist ein Pilum?",["ein Wurfspeer","ein Helm","ein Schild","eine Sandale"],"Das Pilum wurde vor dem Nahkampf geworfen. Es verbog sich beim Aufprall und machte gegnerische Schilde unbrauchbar."],
+ ["What is a pilum?",["a throwing spear","a helmet","a shield","a sandal"],"The pilum was thrown before close combat. It bent on impact and made enemy shields useless."],
+ ["Что такое пилум?",["метательное копьё","шлем","щит","сандалия"],"Пилум бросали перед ближним боем. Он гнулся при ударе и делал щит врага бесполезным."],
+ ["ما هو البيلوم؟",["رمح للرمي","خوذة","درع","صندل"],"كان البيلوم يُرمى قبل القتال القريب، فينثني عند الإصابة ويجعل درع العدو بلا فائدة."]);
+q("legion",0,["Wie hieß der große Schild der Legionäre?",["Scutum","Gladius","Caligae","Sagum"],"Das Scutum schützte vor Pfeilen und Speeren. In der Schildkröten-Formation hielten die Soldaten ihre Schilde zusammen."],
+ ["What was the legionaries' large shield called?",["scutum","gladius","caligae","sagum"],"The scutum protected against arrows and spears. In the tortoise formation, soldiers held their shields together."],
+ ["Как назывался большой щит легионеров?",["скутум","гладиус","калиги","сагум"],"Скутум защищал от стрел и копий. В строю «черепаха» солдаты смыкали щиты."],
+ ["ما اسم الدرع الكبير لجنود الفيلق؟",["سكوتوم","غلاديوس","كاليغاي","ساغوم"],"كان السكوتوم يحمي من السهام والرماح. وفي تشكيل «السلحفاة» كان الجنود يضمّون دروعهم معاً."]);
+q("legion",0,["Was waren die „Caligae“?",["Sandalen mit genagelter Sohle","Wurfspeere","Kochtöpfe","Wachtürme"],"Die Caligae waren robuste Ledersandalen. Die Nägel gaben Halt auf langen Märschen."],
+ ["What were “caligae”?",["sandals with nailed soles","throwing spears","cooking pots","watchtowers"],"Caligae were sturdy leather sandals. The nails gave grip on long marches."],
+ ["Что такое «калиги»?",["сандалии с подбитой гвоздями подошвой","метательные копья","котелки","сторожевые башни"],"Калиги были прочными кожаными сандалиями. Гвозди не давали скользить в долгих походах."],
+ ["ما هي «الكاليغاي»؟",["صنادل بنعل مثبّت بالمسامير","رماح للرمي","قدور للطبخ","أبراج مراقبة"],"كانت الكاليغاي صنادل جلدية متينة، والمسامير تمنع الانزلاق في المسيرات الطويلة."]);
+q("legion",0,["Wie viele Jahre musste ein Legionär dienen?",["25 Jahre","5 Jahre","10 Jahre","50 Jahre"],"Ein Legionär diente 25 Jahre lang."],
+ ["How many years did a legionary have to serve?",["25 years","5 years","10 years","50 years"],"A legionary served for 25 years."],
+ ["Сколько лет должен был служить легионер?",["25 лет","5 лет","10 лет","50 лет"],"Легионер служил 25 лет."],
+ ["كم سنة كان على جندي الفيلق أن يخدم؟",["25 سنة","5 سنوات","10 سنوات","50 سنة"],"كان جندي الفيلق يخدم 25 سنة."]);
+q("legion",0,["Ein Legionär musste nur 2 Jahre in der Armee dienen.","F","Falsch. Die Dienstzeit war viel länger: 25 Jahre."],
+ ["A legionary only had to serve in the army for 2 years.","F","False. Service was much longer: 25 years."],
+ ["Легионер служил в армии всего 2 года.","F","Неверно. Служба была гораздо дольше: 25 лет."],
+ ["كان جندي الفيلق يخدم في الجيش سنتين فقط.","F","خطأ. كانت الخدمة أطول بكثير: 25 سنة."]);
+q("legion",0,["Was bekam ein Legionär, wenn er seine Dienstzeit überlebte?",["ein Stück Land","einen Palast in Rom","ein eigenes Kolosseum","gar nichts"],"Wer die Dienstzeit überlebte, bekam Land und konnte als Bauer leben."],
+ ["What did a legionary receive if he survived his years of service?",["a piece of land","a palace in Rome","his own Colosseum","nothing at all"],"Those who survived received land and could live as farmers."],
+ ["Что получал легионер, если доживал до конца службы?",["участок земли","дворец в Риме","собственный Колизей","ничего"],"Выживший получал землю и мог жить как крестьянин."],
+ ["ماذا كان ينال جندي الفيلق إذا بقي حياً حتى نهاية خدمته؟",["قطعة أرض","قصراً في روما","كولوسيوم خاصاً به","لا شيء"],"من بقي حياً حصل على أرض، وكان يستطيع أن يعيش مزارعاً."]);
+q("legion",0,["Was taten die Legionäre in Friedenszeiten?",["Sie bauten Straßen und Kastelle.","Sie fuhren Wagenrennen.","Sie machten Urlaub am Meer.","Sie arbeiteten als Lehrer."],"Im Frieden bauten Legionäre Straßen und Kastelle an den Grenzen und kontrollierten Waren."],
+ ["What did legionaries do in times of peace?",["They built roads and forts.","They drove chariot races.","They went on holiday by the sea.","They worked as teachers."],"In peacetime legionaries built roads and border forts and checked goods."],
+ ["Чем занимались легионеры в мирное время?",["Строили дороги и крепости.","Участвовали в гонках колесниц.","Отдыхали на море.","Работали учителями."],"В мирное время легионеры строили дороги и пограничные крепости и проверяли товары."],
+ ["ماذا كان يفعل جنود الفيلق في أوقات السلم؟",["كانوا يبنون الطرق والحصون.","كانوا يتسابقون بالعربات.","كانوا يقضون عطلة على البحر.","كانوا يعملون معلّمين."],"في السلم كان الجنود يبنون الطرق والحصون على الحدود ويفتّشون البضائع."]);
+q("legion",0,["Wie viele Fußsoldaten hatte eine Legion ungefähr?",["etwa 6000","etwa 60","etwa 600","etwa 600 000"],"Eine Legion hatte etwa 6100 Fußsoldaten und 700 Reiter. Um Christi Geburt gab es 25 Legionen."],
+ ["About how many foot soldiers did a legion have?",["about 6,000","about 60","about 600","about 600,000"],"A legion had about 6,100 foot soldiers and 700 horsemen. Around the year 0 there were 25 legions."],
+ ["Сколько примерно пехотинцев было в легионе?",["около 6000","около 60","около 600","около 600 000"],"В легионе было около 6100 пехотинцев и 700 всадников. Около начала нашей эры было 25 легионов."],
+ ["كم جندياً من المشاة كان في الفيلق تقريباً؟",["حوالي 6000","حوالي 60","حوالي 600","حوالي 600000"],"كان في الفيلق حوالي 6100 جندي مشاة و700 فارس. وفي بداية التقويم الميلادي كان هناك 25 فيلقاً."]);
+q("legion",0,["Wie nennt man ein römisches Lager mit Mauer, Graben und Wachtürmen an der Grenze?",["Kastell","Therme","Insula","Domus"],"Ein Kastell hatte einen rechteckigen Grundriss, an jeder Ecke einen Wachturm und auf jeder Seite ein Tor."],
+ ["What is a Roman camp with a wall, ditch and watchtowers on the border called?",["a fort","baths","an insula","a domus"],"A fort had a rectangular shape, a watchtower at each corner and a gate on each side."],
+ ["Как называется римский лагерь со стеной, рвом и башнями на границе?",["крепость","термы","инсула","домус"],"Кастелл был прямоугольным, с башней на каждом углу и воротами с каждой стороны."],
+ ["ما اسم المعسكر الروماني على الحدود المحاط بسور وخندق وأبراج مراقبة؟",["الحصن","الحمّامات","الإنسولا","الدوموس"],"كان الحصن مستطيل الشكل، وفي كل زاوية برج مراقبة، وعلى كل جانب بوابة."]);
+q("legion",0,["Legionäre bauten unterwegs auch Brücken und Dämme.","R","Richtig. Legionäre konnten kämpfen und bauen."],
+ ["Legionaries also built bridges and dams on the march.","R","True. Legionaries could both fight and build."],
+ ["В походе легионеры строили также мосты и дамбы.","R","Верно. Легионеры умели и сражаться, и строить."],
+ ["كان جنود الفيلق يبنون الجسور والسدود أثناء المسير أيضاً.","R","صحيح. كان الجنود يقاتلون ويبنون أيضاً."]);
+q("legion",0,["Was war die Hauptaufgabe der römischen Armee?",["neue Gebiete erobern und das Reich sichern","Spiele im Kolosseum veranstalten","Getreide anbauen","Wasserleitungen putzen"],"Die Armee eroberte neue Gebiete und schützte die Grenzen des Reiches."],
+ ["What was the main task of the Roman army?",["conquer new lands and protect the empire","organise games in the Colosseum","grow grain","clean the water pipes"],"The army conquered new lands and protected the borders of the empire."],
+ ["Какой была главная задача римской армии?",["завоёвывать земли и защищать империю","устраивать игры в Колизее","выращивать зерно","чистить водопровод"],"Армия завоёвывала новые земли и охраняла границы империи."],
+ ["ما كانت المهمة الرئيسية للجيش الروماني؟",["غزو أراضٍ جديدة وحماية الإمبراطورية","تنظيم الألعاب في الكولوسيوم","زراعة الحبوب","تنظيف قنوات المياه"],"كان الجيش يغزو أراضي جديدة ويحمي حدود الإمبراطورية."]);
+// ---------- Bauwerke ----------
+q("bauwerke",1,["Ungefähr wie viele Menschen passten ins Kolosseum?",["etwa 50 000","etwa 500","etwa 5000","etwa 1 Million"],"Genau weiß man es nicht, aber es gab Platz für etwa 45 000 bis 50 000 Menschen. Die Fassade war 50 m hoch."],
+ ["About how many people fit into the Colosseum?",["about 50,000","about 500","about 5,000","about 1 million"],"Nobody knows exactly, but there was room for about 45,000 to 50,000 people. The outer wall was 50 m high."],
+ ["Сколько примерно зрителей вмещал Колизей?",["около 50 000","около 500","около 5000","около 1 миллиона"],"Точно неизвестно, но там было место примерно для 45–50 тысяч человек. Высота стены была 50 м."],
+ ["كم شخصاً تقريباً كان يتّسع له الكولوسيوم؟",["حوالي 50000","حوالي 500","حوالي 5000","حوالي مليون"],"لا يُعرف العدد بالضبط، لكنه كان يتّسع لحوالي 45000 إلى 50000 شخص. وكان ارتفاع الواجهة 50 متراً."]);
+q("bauwerke",1,["In den Thermen gingen die Römer baden und trafen sich dort.","R","Richtig. Thermen waren große öffentliche Badeanlagen. Die Wasserleitungen dagegen hießen Aquädukte."],
+ ["Romans went to the thermae to bathe and meet people.","R","True. Thermae were large public baths. The water pipelines, on the other hand, were called aqueducts."],
+ ["В термы римляне ходили мыться и встречаться с людьми.","R","Верно. Термы были большими общественными банями. А водопроводы назывались акведуками."],
+ ["كان الرومان يذهبون إلى الحمّامات العامة للاستحمام واللقاء بالناس.","R","صحيح. الحمّامات (الثيرمي) كانت أماكن استحمام عامة كبيرة، أما قنوات المياه فكانت تُسمّى الأكوادكت."]);
+q("bauwerke",1,["Das Forum Romanum war eine lange Einkaufsstraße.","F","Falsch. Das Forum Romanum war ein großer Platz für Markt, Versammlungen und Feste."],
+ ["The Forum Romanum was a long shopping street.","F","False. The Forum Romanum was a large square for markets, meetings and festivals."],
+ ["Римский форум был длинной торговой улицей.","F","Неверно. Форум был большой площадью для рынка, собраний и праздников."],
+ ["كان الفوروم الروماني شارع تسوّق طويلاً.","F","خطأ. كان الفوروم ساحة كبيرة للسوق والاجتماعات والاحتفالات."]);
+q("bauwerke",1,["Was war das Forum Romanum?",["ein großer Platz für Markt, Versammlungen und Feste","eine lange Straße","eine Wasserleitung","ein Wohnblock"],"Das Forum Romanum war ein Platz, keine Straße. Hier tagte der Senat in der Kurie."],
+ ["What was the Forum Romanum?",["a large square for markets, meetings and festivals","a long street","a water pipeline","an apartment block"],"The Forum Romanum was a square, not a street. The Senate met here in the Curia."],
+ ["Что такое Римский форум?",["большая площадь для рынка, собраний и праздников","длинная улица","водопровод","жилой дом"],"Форум был площадью, а не улицей. Здесь в курии заседал сенат."],
+ ["ما هو الفوروم الروماني؟",["ساحة كبيرة للسوق والاجتماعات والاحتفالات","شارع طويل","قناة مياه","مبنى سكني"],"كان الفوروم ساحةً وليس شارعاً، وفيه كان مجلس الشيوخ يجتمع في مبنى الكوريا."]);
+q("bauwerke",1,["Manche Römer hatten schon eine Fußbodenheizung.","R","Richtig. Die Fußbodenheizung hieß Hypokaustum. Es gab sie in Villen und Thermen."],
+ ["Some Romans already had underfloor heating.","R","True. Underfloor heating was called a hypocaust. It existed in villas and baths."],
+ ["У некоторых римлян уже был тёплый пол.","R","Верно. Такое отопление называлось гипокауст. Оно было на виллах и в термах."],
+ ["كان لدى بعض الرومان تدفئة تحت الأرضية.","R","صحيح. كانت تُسمّى الهيبوكوست، ووُجدت في الفيلات والحمّامات."]);
+q("bauwerke",1,["Was konnte man im Circus Maximus sehen?",["Wagen- und Pferderennen","Sitzungen des Senats","Schulunterricht","Gottesdienste"],"Im Circus Maximus jubelten über 150 000 Menschen bei den Rennen."],
+ ["What could you watch in the Circus Maximus?",["chariot and horse races","Senate meetings","school lessons","religious services"],"More than 150,000 people cheered at the races in the Circus Maximus."],
+ ["Что можно было увидеть в Большом цирке?",["гонки колесниц и скачки","заседания сената","школьные уроки","богослужения"],"В Большом цирке на гонках ликовали больше 150 000 зрителей."],
+ ["ماذا كان يمكن مشاهدته في السيرك الأكبر؟",["سباقات العربات والخيول","جلسات مجلس الشيوخ","دروس المدرسة","الصلوات"],"كان أكثر من 150000 متفرج يهتفون للسباقات في السيرك الأكبر."]);
+q("bauwerke",1,["Wie hießen die Wasserleitungen der Römer?",["Aquädukte","Thermen","Latrinen","Insulae"],"Aquädukte brachten Trinkwasser von Quellen weit weg bis nach Rom: zum Trinken, Kochen und für die Bäder."],
+ ["What were the Roman water pipelines called?",["aqueducts","thermae","latrines","insulae"],"Aqueducts brought drinking water from faraway springs to Rome: for drinking, cooking and the baths."],
+ ["Как назывались римские водопроводы?",["акведуки","термы","латрины","инсулы"],"Акведуки приносили питьевую воду из далёких источников в Рим: для питья, готовки и бань."],
+ ["ماذا كانت تُسمّى قنوات المياه عند الرومان؟",["قنوات المياه","الحمّامات","المراحيض العامة","الإنسولا"],"كانت قنوات المياه تجلب ماء الشرب من ينابيع بعيدة إلى روما: للشرب والطبخ والحمّامات."]);
+q("bauwerke",0,["Was war das größte Bauwerk im antiken Rom?",["der Circus Maximus","das Kolosseum","das Kapitol","die Kurie"],"Der Circus Maximus war 621 Meter lang und 118 Meter breit."],
+ ["What was the largest building in ancient Rome?",["the Circus Maximus","the Colosseum","the Capitol","the Curia"],"The Circus Maximus was 621 metres long and 118 metres wide."],
+ ["Какое сооружение было самым большим в Древнем Риме?",["Большой цирк","Колизей","Капитолий","курия"],"Большой цирк был длиной 621 метр и шириной 118 метров."],
+ ["ما أكبر بناء في روما القديمة؟",["السيرك الأكبر","الكولوسيوم","الكابيتول","الكوريا"],"كان طول السيرك الأكبر 621 متراً وعرضه 118 متراً."]);
+q("bauwerke",0,["Das Kolosseum war das größte Bauwerk im alten Rom.","F","Falsch. Noch größer war der Circus Maximus: 621 Meter lang."],
+ ["The Colosseum was the largest building in ancient Rome.","F","False. The Circus Maximus was even bigger: 621 metres long."],
+ ["Колизей был самым большим сооружением Древнего Рима.","F","Неверно. Большой цирк был ещё больше: 621 метр в длину."],
+ ["كان الكولوسيوم أكبر بناء في روما القديمة.","F","خطأ. كان السيرك الأكبر أكبر منه: طوله 621 متراً."]);
+q("bauwerke",0,["Wo tagte der Senat?",["in der Kurie am Forum Romanum","im Kolosseum","in den Thermen","im Kastell"],"Vom Forum Romanum aus wurden Rom und die Provinzen regiert."],
+ ["Where did the Senate meet?",["in the Curia at the Forum Romanum","in the Colosseum","in the baths","in the fort"],"Rome and its provinces were governed from the Forum Romanum."],
+ ["Где заседал сенат?",["в курии на Римском форуме","в Колизее","в термах","в крепости"],"С форума управляли Римом и провинциями."],
+ ["أين كان مجلس الشيوخ يجتمع؟",["في الكوريا في الفوروم الروماني","في الكولوسيوم","في الحمّامات","في الحصن"],"من الفوروم الروماني كانت تُحكم روما والولايات."]);
+q("bauwerke",0,["Welcher Gott wurde im großen Tempel auf dem Kapitol verehrt?",["Jupiter","Neptun","Merkur","Vulcanus"],"Jupiter war der wichtigste Staatsgott der Römer."],
+ ["Which god was worshipped in the great temple on the Capitol?",["Jupiter","Neptune","Mercury","Vulcan"],"Jupiter was the most important state god of the Romans."],
+ ["Какому богу поклонялись в большом храме на Капитолии?",["Юпитеру","Нептуну","Меркурию","Вулкану"],"Юпитер был главным государственным богом римлян."],
+ ["أيّ إله كان يُعبد في المعبد الكبير على الكابيتول؟",["جوبيتر","نبتون","ميركوري","فولكان"],"كان جوبيتر أهم إله للدولة عند الرومان."]);
+q("bauwerke",0,["Welche Tiere weckten laut Sage die Römer, als die Gallier nachts das Kapitol stürmen wollten?",["Gänse","Hunde","Pferde","Hühner"],"Die Gänse schnatterten so laut, dass die Römer aufwachten und die Gallier zurückschlugen."],
+ ["According to legend, which animals woke the Romans when the Gauls tried to storm the Capitol at night?",["geese","dogs","horses","chickens"],"The geese cackled so loudly that the Romans woke up and drove the Gauls back."],
+ ["Какие животные, по легенде, разбудили римлян, когда галлы ночью штурмовали Капитолий?",["гуси","собаки","лошади","куры"],"Гуси гоготали так громко, что римляне проснулись и отбили галлов."],
+ ["حسب الأسطورة، أيّ حيوانات أيقظت الرومان عندما حاول الغاليون اقتحام الكابيتول ليلاً؟",["الإوزّ","الكلاب","الخيول","الدجاج"],"صاح الإوزّ بصوت عالٍ جداً فاستيقظ الرومان وصدّوا الغاليين."]);
+q("bauwerke",0,["Wie hieß die römische Fußbodenheizung?",["Hypokaustum","Aquädukt","Atrium","Thermopolium"],"Beim Hypokaustum strömte warme Luft unter dem Boden hindurch."],
+ ["What was Roman underfloor heating called?",["hypocaust","aqueduct","atrium","thermopolium"],"In a hypocaust, warm air flowed under the floor."],
+ ["Как называлось римское отопление под полом?",["гипокауст","акведук","атрий","термополий"],"В гипокаусте тёплый воздух шёл под полом."],
+ ["ما اسم نظام التدفئة تحت الأرضية عند الرومان؟",["هيبوكوست","أكوادكت","أتريوم","ثيرموبوليوم"],"في الهيبوكوست كان الهواء الدافئ يمرّ تحت الأرضية."]);
+q("bauwerke",0,["Wie viele Zuschauer passten zur Zeit des Augustus in den Circus Maximus?",["über 150 000","etwa 1500","etwa 15 000","etwa 500"],"Über 150 000 Zuschauer, unter Kaiser Nero sogar 250 000."],
+ ["How many spectators fit into the Circus Maximus at the time of Augustus?",["over 150,000","about 1,500","about 15,000","about 500"],"Over 150,000 spectators, under Emperor Nero even 250,000."],
+ ["Сколько зрителей вмещал Большой цирк при Августе?",["больше 150 000","около 1500","около 15 000","около 500"],"Больше 150 000 зрителей, а при Нероне даже 250 000."],
+ ["كم متفرجاً كان يتّسع له السيرك الأكبر في عهد أغسطس؟",["أكثر من 150000","حوالي 1500","حوالي 15000","حوالي 500"],"أكثر من 150000 متفرج، وفي عهد نيرون حتى 250000."]);
+// ---------- Wohnen ----------
+q("wohnen",1,["Wie hoch waren viele römische Wohnblöcke (Insulae)?",["mehrere Stockwerke, oft 3 und mehr","nur ein Erdgeschoss","immer genau 2 Stockwerke","über 30 Stockwerke"],"Wohnblöcke hatten mehrere Stockwerke. Die oberen waren oft aus Holz gebaut."],
+ ["How tall were many Roman apartment blocks (insulae)?",["several floors, often 3 or more","only a ground floor","always exactly 2 floors","over 30 floors"],"Apartment blocks had several floors. The upper ones were often built of wood."],
+ ["Какой высоты были многие римские жилые дома (инсулы)?",["несколько этажей, часто 3 и больше","только первый этаж","всегда ровно 2 этажа","больше 30 этажей"],"Инсулы имели несколько этажей. Верхние часто были деревянными."],
+ ["كم كان ارتفاع كثير من المباني السكنية الرومانية (الإنسولا)؟",["عدة طوابق، غالباً 3 أو أكثر","طابق أرضي فقط","طابقان دائماً","أكثر من 30 طابقاً"],"كان للمباني السكنية عدة طوابق، والطوابق العليا كانت غالباً من الخشب."]);
+q("wohnen",1,["Ein Römer kommt von der Straße in einen Wohnblock. Was findet er im Erdgeschoss?",["Läden und Werkstätten","einen Pferdestall","einen Tempel","ein Schwimmbad"],"Zur Straße hin lagen Läden und Werkstätten, darüber die Wohnungen."],
+ ["A Roman enters an apartment block from the street. What is on the ground floor?",["shops and workshops","a horse stable","a temple","a swimming pool"],"Shops and workshops faced the street, with flats above them."],
+ ["Римлянин входит в жилой дом с улицы. Что на первом этаже?",["лавки и мастерские","конюшня","храм","бассейн"],"На улицу выходили лавки и мастерские, а квартиры были выше."],
+ ["يدخل روماني مبنى سكنياً من الشارع. ماذا يجد في الطابق الأرضي؟",["محلات وورش","إسطبل خيول","معبداً","مسبحاً"],"كانت المحلات والورش تطلّ على الشارع، والشقق فوقها."]);
+q("wohnen",1,["Wie viele Bewohner konnte ein großes Mietshaus in Rom ungefähr haben?",["bis zu 400","etwa 4","etwa 40","etwa 4000"],"In einem großen Mietshaus lebten bis zu 400 Menschen auf engem Raum."],
+ ["About how many residents could a large Roman apartment block have?",["up to 400","about 4","about 40","about 4,000"],"Up to 400 people lived crammed into a large apartment block."],
+ ["Сколько примерно жильцов могло быть в большом доходном доме в Риме?",["до 400","около 4","около 40","около 4000"],"В большом доме в тесноте жили до 400 человек."],
+ ["كم ساكناً تقريباً كان يمكن أن يعيش في مبنى سكني كبير في روما؟",["حتى 400","حوالي 4","حوالي 40","حوالي 4000"],"كان يعيش في المبنى الكبير حتى 400 شخص في مكان ضيّق."]);
+q("wohnen",1,["Wohin gingen die Bewohner eines Wohnblocks zur Toilette?",["in öffentliche Latrinen","ins eigene Badezimmer","in den Tempel","in die Arena"],"In den Wohnblöcken gab es keine Toiletten. Die öffentlichen Gemeinschaftstoiletten hießen Latrinen."],
+ ["Where did people living in an apartment block go to the toilet?",["to public latrines","to their own bathroom","to the temple","to the arena"],"Apartment blocks had no toilets. The public shared toilets were called latrines."],
+ ["Куда жильцы инсулы ходили в туалет?",["в общественные латрины","в собственную ванную","в храм","на арену"],"В жилых домах туалетов не было. Общественные туалеты назывались латринами."],
+ ["إلى أين كان سكان المبنى السكني يذهبون لقضاء الحاجة؟",["إلى المراحيض العامة","إلى حمّامهم الخاص","إلى المعبد","إلى الحلبة"],"لم تكن في المباني السكنية مراحيض، وكانت المراحيض العامة المشتركة تُسمّى اللاترينا."]);
+q("wohnen",0,["In jeder Wohnung einer Insula gab es eine eigene Toilette.","F","Falsch. Die Bewohner mussten zu den öffentlichen Latrinen gehen."],
+ ["Every flat in an insula had its own toilet.","F","False. The residents had to go to the public latrines."],
+ ["В каждой квартире инсулы был свой туалет.","F","Неверно. Жильцам приходилось ходить в общественные латрины."],
+ ["كان في كل شقة من شقق الإنسولا مرحاض خاص.","F","خطأ. كان على السكان أن يذهبوا إلى المراحيض العامة."]);
+q("wohnen",0,["Wer wohnte meist in den oberen Stockwerken einer Insula?",["die Ärmeren","die Reichsten","der Kaiser","niemand"],"Oben war es eng und gefährlich: viele Treppen, Holzbau, Brandgefahr. Darum war es billiger."],
+ ["Who usually lived on the upper floors of an insula?",["poorer people","the richest people","the emperor","nobody"],"Upstairs was cramped and dangerous: many stairs, wooden walls, fire risk. That made it cheaper."],
+ ["Кто обычно жил на верхних этажах инсулы?",["бедные","самые богатые","император","никто"],"Наверху было тесно и опасно: много лестниц, дерево, риск пожара. Поэтому там было дешевле."],
+ ["من كان يسكن غالباً في الطوابق العليا من الإنسولا؟",["الفقراء","الأغنى","الإمبراطور","لا أحد"],"كان الطابق العلوي ضيقاً وخطراً: سلالم كثيرة وخشب وخطر حريق، لذلك كان أرخص."]);
+q("wohnen",0,["Warum war das Wohnen oben im Wohnblock gefährlich?",["Die Häuser waren schlecht gebaut und oben aus Holz: Feuer und Einsturz drohten.","Dort wohnten Löwen.","Oben gab es oft Überschwemmungen.","Dort übten Soldaten mit Speeren."],"Brach ein Feuer aus, kam man oben kaum heraus."],
+ ["Why was living at the top of an apartment block dangerous?",["The houses were badly built and wooden at the top: fire and collapse were a threat.","Lions lived there.","There were often floods at the top.","Soldiers practised with spears there."],"If a fire broke out, it was hard to get out from the top."],
+ ["Почему жить наверху инсулы было опасно?",["Дома были плохо построены, а наверху деревянные: грозили пожар и обрушение.","Там жили львы.","Наверху часто были наводнения.","Там тренировались солдаты с копьями."],"При пожаре сверху было почти невозможно выбраться."],
+ ["لماذا كان السكن في أعلى المبنى السكني خطراً؟",["كانت البيوت سيئة البناء وأعلاها من الخشب، فكان الحريق والانهيار يهدّدانها.","كانت الأسود تعيش هناك.","كانت الفيضانات تحدث في الأعلى.","كان الجنود يتدرّبون بالرماح هناك."],"إذا اندلع حريق كان من الصعب الخروج من الطوابق العليا."]);
+q("wohnen",0,["Wie hieß das Haus einer reichen römischen Familie?",["Domus","Insula","Latrine","Kastell"],"Die Domus war ein Atriumhaus mit Garten und Säulenhalle."],
+ ["What was the house of a rich Roman family called?",["domus","insula","latrine","fort"],"The domus was an atrium house with a garden and a colonnade."],
+ ["Как назывался дом богатой римской семьи?",["домус","инсула","латрина","крепость"],"Домус был домом с атрием, садом и колоннадой."],
+ ["ما اسم بيت العائلة الرومانية الغنية؟",["الدوموس","الإنسولا","اللاترينا","الحصن"],"كان الدوموس بيتاً فيه أتريوم وحديقة ورواق أعمدة."]);
+q("wohnen",0,["Wie hieß der zentrale Raum mit Wasserbecken in der Domus?",["Atrium","Forum","Arena","Kurie"],"Im Atrium standen das Wasserbecken und der Hausaltar."],
+ ["What was the central room with a water basin in a domus called?",["atrium","forum","arena","curia"],"The atrium held the water basin and the household altar."],
+ ["Как называлась центральная комната с бассейном в домусе?",["атрий","форум","арена","курия"],"В атрии были бассейн для воды и домашний алтарь."],
+ ["ما اسم الغرفة المركزية التي فيها حوض ماء في الدوموس؟",["الأتريوم","الفوروم","الحلبة","الكوريا"],"في الأتريوم كان حوض الماء ومذبح البيت."]);
+q("wohnen",0,["Wo aßen viele Bewohner der Wohnblöcke?",["in Garküchen (Thermopolia)","in der eigenen Einbauküche","im Kolosseum","im Senat"],"Kochen war in den Etagenwohnungen meist verboten, die Brandgefahr war zu groß."],
+ ["Where did many people from the apartment blocks eat?",["in a thermopolium (street kitchen)","in their own fitted kitchen","in the Colosseum","in the Senate"],"Cooking in the flats was usually forbidden because the fire risk was too high."],
+ ["Где ели многие жильцы инсул?",["в уличных харчевнях — термополиях","на собственной кухне","в Колизее","в сенате"],"Готовить в квартирах обычно запрещали: слишком велик был риск пожара."],
+ ["أين كان كثير من سكان المباني السكنية يأكلون؟",["في مطاعم الشارع، أي ثيرموبوليا","في مطبخهم الخاص","في الكولوسيوم","في مجلس الشيوخ"],"كان الطبخ في الشقق ممنوعاً غالباً لأن خطر الحريق كان كبيراً."]);
+q("wohnen",0,["Wie aßen reiche Römer in ihrem Speiseraum?",["im Liegen auf Liegen","auf Stühlen am Tisch","im Stehen","auf dem Dach"],"Im Speiseraum einer Villa standen mehrere Liegen."],
+ ["How did rich Romans eat in their dining room?",["lying on couches","on chairs at a table","standing up","on the roof"],"The dining room of a villa had several couches."],
+ ["Как ели богатые римляне в столовой?",["лёжа на ложах","на стульях за столом","стоя","на крыше"],"В столовой виллы стояло несколько лож."],
+ ["كيف كان الرومان الأغنياء يأكلون في غرفة الطعام؟",["مستلقين على أرائك","على كراسٍ حول طاولة","واقفين","على السطح"],"كانت في غرفة طعام الفيلا عدة أرائك."]);
+q("wohnen",0,["Womit heizten die Menschen in den Wohnblöcken?",["mit offenen Holzkohlebecken","mit Zentralheizung","mit Strom","gar nicht, es war immer warm"],"Holzkohlebecken brachten Rauch und Brandgefahr. Die Fenster hatten kein Glas, nur Holzläden."],
+ ["How did people heat the apartment blocks?",["with open charcoal braziers","with central heating","with electricity","not at all, it was always warm"],"Charcoal braziers brought smoke and fire risk. Windows had no glass, only wooden shutters."],
+ ["Чем отапливали квартиры в инсулах?",["открытыми жаровнями с углём","центральным отоплением","электричеством","никак, всегда было тепло"],"Жаровни давали дым и риск пожара. В окнах не было стекла, только деревянные ставни."],
+ ["بماذا كان الناس يدفّئون شقق المباني السكنية؟",["بمواقد فحم مكشوفة","بتدفئة مركزية","بالكهرباء","لم يدفّئوا، فالجو كان دافئاً دائماً"],"كانت مواقد الفحم تسبّب الدخان وخطر الحريق، ولم يكن في النوافذ زجاج بل مصاريع خشبية."]);
+// ---------- Familie ----------
+q("familie",1,["Wer hatte in der römischen familia das Sagen?",["der Vater (pater familias)","die Mutter","das älteste Kind","die Sklaven"],"Der pater familias hatte uneingeschränkte Macht über alle Mitglieder der Familie."],
+ ["Who was in charge in the Roman familia?",["the father (pater familias)","the mother","the oldest child","the slaves"],"The pater familias had unlimited power over all members of the family."],
+ ["Кто был главным в римской семье?",["отец (pater familias)","мать","старший ребёнок","рабы"],"Pater familias имел неограниченную власть над всеми членами семьи."],
+ ["من كان صاحب القرار في العائلة الرومانية؟",["الأب (باتر فاميلياس)","الأم","الابن الأكبر","العبيد"],"كان للأب سلطة غير محدودة على جميع أفراد العائلة."]);
+q("familie",1,["In der römischen Familie hatte die Mutter das letzte Wort.","F","Falsch. Das letzte Wort hatte der Vater, der pater familias. Die Mutter leitete aber den Haushalt."],
+ ["In the Roman family the mother had the final say.","F","False. The father, the pater familias, had the final say. The mother ran the household, though."],
+ ["В римской семье последнее слово было за матерью.","F","Неверно. Последнее слово было за отцом — pater familias. Но хозяйством управляла мать."],
+ ["في العائلة الرومانية كانت الكلمة الأخيرة للأم.","F","خطأ. كانت الكلمة الأخيرة للأب، لكن الأم كانت تدير شؤون البيت."]);
+q("familie",1,["Welche Rechte hatte der Familienvater?",["Er durfte allen im Haus Befehle geben und sie bestrafen.","Er musste den Kindern gehorchen.","Er durfte nur über die Sklaven bestimmen.","Er hatte keine besonderen Rechte."],"Frau, Kinder und Sklaven mussten dem pater familias gehorchen."],
+ ["What rights did the father of the family have?",["He could give orders to everyone in the house and punish them.","He had to obey the children.","He could only command the slaves.","He had no special rights."],"Wife, children and slaves all had to obey the pater familias."],
+ ["Какие права были у отца семейства?",["Он мог приказывать всем в доме и наказывать их.","Он должен был слушаться детей.","Он мог распоряжаться только рабами.","Особых прав у него не было."],"Жена, дети и рабы должны были подчиняться pater familias."],
+ ["ما الحقوق التي كانت لربّ العائلة؟",["كان يستطيع أن يأمر كل من في البيت ويعاقبهم.","كان عليه أن يطيع الأطفال.","كان يأمر العبيد فقط.","لم تكن له حقوق خاصة."],"كان على الزوجة والأطفال والعبيد أن يطيعوا الأب."]);
+q("familie",1,["Wie wurden Sklaven im alten Rom angesehen?",["als Eigentum ihres Herrn","als freie Bürger","als Oberhaupt der Familie","als Senatoren"],"Sklaven galten als „belebte Gegenstände“, die ihrem Herrn gehörten."],
+ ["How were slaves seen in ancient Rome?",["as the property of their master","as free citizens","as head of the family","as senators"],"Slaves were considered “living objects” owned by their master."],
+ ["Кем считались рабы в Древнем Риме?",["собственностью своего хозяина","свободными гражданами","главой семьи","сенаторами"],"Рабы считались «живыми вещами», которые принадлежали хозяину."],
+ ["كيف كان يُنظر إلى العبيد في روما القديمة؟",["كمِلكٍ لسيّدهم","كمواطنين أحرار","كرؤساء للعائلة","كأعضاء في مجلس الشيوخ"],"كان العبيد يُعتبرون «أشياء حيّة» يملكها سيّدهم."]);
+q("familie",1,["Wo wohnten die Sklaven einer Familie?",["im Haus oder auf dem Hof ihres Herrn","in eigenen Häusern","im Senat","im Kolosseum"],"Sklaven hatten kein eigenes Haus. Sie lebten dort, wo sie arbeiten mussten."],
+ ["Where did a family's slaves live?",["in their master's house or on his farm","in their own houses","in the Senate","in the Colosseum"],"Slaves had no house of their own. They lived where they had to work."],
+ ["Где жили рабы семьи?",["в доме или в усадьбе хозяина","в собственных домах","в сенате","в Колизее"],"Своего дома у рабов не было. Они жили там, где работали."],
+ ["أين كان يعيش عبيد العائلة؟",["في بيت سيّدهم أو في مزرعته","في بيوت خاصة بهم","في مجلس الشيوخ","في الكولوسيوم"],"لم يكن للعبيد بيت خاص، بل كانوا يعيشون حيث يعملون."]);
+q("familie",1,["Wo mussten Sklaven arbeiten?",["auf Feldern, in Häusern und im Bergbau","nur im Senat","nur als Lehrer","nirgends"],"Es gab Haussklaven und Feldsklaven. Besonders hart war die Arbeit im Bergbau."],
+ ["Where did slaves have to work?",["in fields, in houses and in mines","only in the Senate","only as teachers","nowhere"],"There were house slaves and field slaves. Work in the mines was especially hard."],
+ ["Где должны были работать рабы?",["в полях, в домах и в рудниках","только в сенате","только учителями","нигде"],"Были домашние рабы и рабы в поле. Особенно тяжело было в рудниках."],
+ ["أين كان على العبيد أن يعملوا؟",["في الحقول والبيوت والمناجم","في مجلس الشيوخ فقط","كمعلّمين فقط","لا مكان"],"كان هناك عبيد للبيت وعبيد للحقول، وكان العمل في المناجم قاسياً جداً."]);
+q("familie",1,["Welche Aufgabe hatte die mater familias?",["Sie leitete den Haushalt und hatte großes Ansehen.","Sie putzte zusammen mit den Sklaven.","Sie führte eine Legion.","Sie hatte keine Aufgabe."],"Die Mutter war die „Managerin“ des Hauses. Die Arbeit erledigten die Sklaven."],
+ ["What was the role of the mater familias?",["She ran the household and was highly respected.","She cleaned together with the slaves.","She led a legion.","She had no role."],"The mother was the “manager” of the house. The slaves did the work."],
+ ["Какой была роль mater familias?",["Она управляла хозяйством и пользовалась большим уважением.","Она убирала вместе с рабами.","Она командовала легионом.","У неё не было обязанностей."],"Мать была «управляющей» дома. Работу делали рабы."],
+ ["ما كان دور الأم (ماتر فاميلياس)؟",["كانت تدير شؤون البيت وتحظى باحترام كبير.","كانت تنظّف مع العبيد.","كانت تقود فيلقاً.","لم يكن لها دور."],"كانت الأم «مديرة» البيت، أما العمل فكان يقوم به العبيد."]);
+q("familie",0,["Wer stand in der Rangordnung der familia ganz unten?",["die Sklaven","die Kinder","die Mutter","die Söhne"],"Die Sklaven waren die Geringsten in der Rangordnung."],
+ ["Who was at the very bottom of the familia's ranking?",["the slaves","the children","the mother","the sons"],"Slaves had the lowest rank."],
+ ["Кто стоял в самом низу семейной иерархии?",["рабы","дети","мать","сыновья"],"Рабы занимали самое низкое положение."],
+ ["من كان في أدنى مرتبة في العائلة؟",["العبيد","الأطفال","الأم","الأبناء"],"كان العبيد في أدنى مرتبة."]);
+q("familie",0,["Was passierte mit einer Tochter, wenn sie heiratete?",["Sie kam in die Familie ihres Mannes.","Sie wurde pater familias.","Sie blieb für immer beim Vater.","Sie musste in die Legion."],"Bei der Heirat verließ die Tochter ihre Familie und gehörte nun zur Familie des Mannes."],
+ ["What happened to a daughter when she married?",["She joined her husband's family.","She became pater familias.","She stayed with her father forever.","She had to join the legion."],"When she married, a daughter left her family and became part of her husband's family."],
+ ["Что происходило с дочерью при замужестве?",["Она переходила в семью мужа.","Она становилась pater familias.","Она навсегда оставалась у отца.","Она шла в легион."],"Выйдя замуж, дочь покидала свою семью и становилась частью семьи мужа."],
+ ["ماذا كان يحدث للبنت عندما تتزوّج؟",["كانت تنتقل إلى عائلة زوجها.","كانت تصبح ربّة العائلة.","كانت تبقى عند أبيها إلى الأبد.","كان عليها أن تنضمّ إلى الفيلق."],"عند الزواج كانت البنت تترك عائلتها وتصبح جزءاً من عائلة الزوج."]);
+q("familie",0,["Mit wie vielen Jahren gingen die meisten Kinder zur Schule?",["mit 7 Jahren","mit 3 Jahren","mit 12 Jahren","mit 15 Jahren"],"Mit sieben Jahren begann für die meisten Kinder die Schule."],
+ ["At what age did most children start school?",["at 7","at 3","at 12","at 15"],"For most children school started at the age of seven."],
+ ["Во сколько лет большинство детей шли в школу?",["в 7 лет","в 3 года","в 12 лет","в 15 лет"],"Для большинства детей школа начиналась в семь лет."],
+ ["في أيّ عمر كان معظم الأطفال يبدؤون المدرسة؟",["في السابعة","في الثالثة","في الثانية عشرة","في الخامسة عشرة"],"بدأت المدرسة لمعظم الأطفال في سنّ السابعة."]);
+q("familie",0,["Womit spielten römische Mädchen oft?",["mit Puppen aus Ton und Holztieren","mit Plastikpuppen","mit Videospielen","mit Gummibällen"],"Puppen aus Ton und Tiere aus Holz waren beliebt."],
+ ["What did Roman girls often play with?",["clay dolls and wooden animals","plastic dolls","video games","rubber balls"],"Clay dolls and wooden animals were popular."],
+ ["Чем часто играли римские девочки?",["глиняными куклами и деревянными зверями","пластиковыми куклами","видеоиграми","резиновыми мячами"],"Глиняные куклы и деревянные звери были любимыми игрушками."],
+ ["بماذا كانت البنات الرومانيات يلعبن غالباً؟",["بدمى من الطين وحيوانات من الخشب","بدمى بلاستيكية","بألعاب الفيديو","بكرات مطاطية"],"كانت دمى الطين والحيوانات الخشبية محبوبة."]);
+q("familie",0,["Womit spielten römische Jungen oft?",["mit Würfeln aus Knochen oder Stein","mit Spielzeugautos","mit Legosteinen","mit Kartenspielen aus Pappe"],"Würfel aus Knochen oder Stein waren ein beliebtes Spielzeug."],
+ ["What did Roman boys often play with?",["dice made of bone or stone","toy cars","plastic building bricks","cardboard card games"],"Dice made of bone or stone were a popular toy."],
+ ["Чем часто играли римские мальчики?",["игральными кубиками из кости или камня","игрушечными машинками","пластиковым конструктором","картонными картами"],"Кубики из кости или камня были популярной игрушкой."],
+ ["بماذا كان الأولاد الرومان يلعبون غالباً؟",["بنرد من العظم أو الحجر","بسيارات لعبة","بمكعبات بناء بلاستيكية","بأوراق لعب من الكرتون"],"كان النرد المصنوع من العظم أو الحجر لعبة محبوبة."]);
+q("familie",0,["Mit wie vielen Jahren beendeten Mädchen meist die Schule?",["mit 12 Jahren","mit 7 Jahren","mit 18 Jahren","nie"],"Danach lernten sie zu Hause Kochen, Nähen und einen Haushalt zu führen."],
+ ["At what age did girls usually finish school?",["at 12","at 7","at 18","never"],"After that they learned cooking, sewing and running a household at home."],
+ ["Во сколько лет девочки обычно заканчивали школу?",["в 12 лет","в 7 лет","в 18 лет","никогда"],"После этого они учились дома готовить, шить и вести хозяйство."],
+ ["في أيّ عمر كانت البنات غالباً ينهين المدرسة؟",["في الثانية عشرة","في السابعة","في الثامنة عشرة","أبداً"],"بعد ذلك كنّ يتعلّمن في البيت الطبخ والخياطة وإدارة المنزل."]);
+q("familie",0,["Wer entschied, welchen Beruf ein Sohn lernte?",["der Vater","der Sohn selbst","der Lehrer","der Kaiser"],"Der pater familias entschied über den Beruf der Söhne."],
+ ["Who decided which job a son would learn?",["the father","the son himself","the teacher","the emperor"],"The pater familias decided on his sons' careers."],
+ ["Кто решал, какой профессии будет учиться сын?",["отец","сам сын","учитель","император"],"Pater familias решал, кем станут сыновья."],
+ ["من كان يقرّر المهنة التي يتعلّمها الابن؟",["الأب","الابن نفسه","المعلّم","الإمبراطور"],"كان الأب يقرّر مهنة أبنائه."]);
+q("familie",0,["Warum gingen Kinder von Sklaven und Kinder vom Land meist nicht zur Schule?",["Sie mussten arbeiten.","Bücher aus Papier waren zu teuer.","Sie waren zu jung.","Schule gab es nur im Winter."],"Statt Unterricht mussten diese Kinder arbeiten."],
+ ["Why did slave children and country children usually not go to school?",["They had to work.","Paper books were too expensive.","They were too young.","School only took place in winter."],"Instead of lessons, these children had to work."],
+ ["Почему дети рабов и крестьян обычно не ходили в школу?",["Им нужно было работать.","Бумажные книги были слишком дорогими.","Они были слишком малы.","Школа была только зимой."],"Вместо уроков этим детям приходилось работать."],
+ ["لماذا لم يذهب أطفال العبيد وأطفال الريف غالباً إلى المدرسة؟",["كان عليهم أن يعملوا.","كانت الكتب الورقية غالية جداً.","كانوا صغاراً جداً.","كانت المدرسة في الشتاء فقط."],"بدلاً من الدروس كان على هؤلاء الأطفال أن يعملوا."]);
+q("familie",0,["Was lernten viele Jungen nach der ersten Schule?",["Griechisch und Redekunst","Englisch und Informatik","Kochen und Nähen","Schwimmen und Reiten"],"Die Redekunst hieß Rhetorik. Wer gut reden konnte, hatte gute Chancen in der Politik."],
+ ["What did many boys learn after primary school?",["Greek and public speaking","English and computing","cooking and sewing","swimming and riding"],"Public speaking was called rhetoric. Good speakers had good chances in politics."],
+ ["Что изучали многие мальчики после начальной школы?",["греческий язык и ораторское искусство","английский и информатику","готовку и шитьё","плавание и верховую езду"],"Ораторское искусство называлось риторикой. Хорошему оратору было легче в политике."],
+ ["ماذا كان يتعلّم كثير من الأولاد بعد المدرسة الأولى؟",["اللغة اليونانية وفنّ الخطابة","الإنجليزية والحاسوب","الطبخ والخياطة","السباحة وركوب الخيل"],"كان فنّ الخطابة يُسمّى البلاغة، ومن يُحسن الكلام كانت فرصه في السياسة كبيرة."]);
+// ---------- Spiele ----------
+q("spiele",1,["Wo traten Gladiatoren auf?",["in großen Arenen wie dem Kolosseum","in den Thermen","in der Kurie","auf Schiffen im Tiber"],"Gladiatorenkämpfe fanden in Arenen statt. Sie waren eine wichtige Unterhaltung für die Menschen."],
+ ["Where did gladiators perform?",["in large arenas like the Colosseum","in the baths","in the Curia","on ships on the Tiber"],"Gladiator fights took place in arenas. They were an important form of entertainment."],
+ ["Где выступали гладиаторы?",["на больших аренах, например в Колизее","в термах","в курии","на кораблях на Тибре"],"Бои гладиаторов проходили на аренах и были важным развлечением."],
+ ["أين كان المجالدون يتقاتلون؟",["في حلبات كبيرة مثل الكولوسيوم","في الحمّامات","في الكوريا","على سفن في نهر التيبر"],"كانت معارك المجالدين تجري في الحلبات، وكانت تسلية مهمة للناس."]);
+q("spiele",1,["Was gehörte zur Bewaffnung von Gladiatoren?",["Schwerter, Speere und Netze","Pfeil und Bogen vom Pferd","nur die Fäuste","Kanonen"],"Es gab viele Arten von Gladiatoren mit unterschiedlichen Waffen und Rüstungen."],
+ ["What weapons did gladiators use?",["swords, spears and nets","bows and arrows on horseback","only their fists","cannons"],"There were many kinds of gladiators with different weapons and armour."],
+ ["Каким оружием сражались гладиаторы?",["мечами, копьями и сетями","луками верхом на коне","только кулаками","пушками"],"Было много видов гладиаторов с разным оружием и доспехами."],
+ ["ما الأسلحة التي استخدمها المجالدون؟",["السيوف والرماح والشباك","القوس والسهم على ظهر الخيل","قبضاتهم فقط","المدافع"],"كان هناك أنواع كثيرة من المجالدين بأسلحة ودروع مختلفة."]);
+q("spiele",1,["Gegen wen mussten Gladiatoren manchmal kämpfen, außer gegen Menschen?",["gegen wilde Tiere wie Löwen und Bären","gegen Elefanten aus Holz","gegen Senatoren","gegen Wagenlenker"],"Kämpfe gegen wilde Tiere waren besonders gefährlich."],
+ ["Besides people, what did gladiators sometimes have to fight?",["wild animals like lions and bears","wooden elephants","senators","chariot drivers"],"Fights against wild animals were especially dangerous."],
+ ["С кем, кроме людей, иногда сражались гладиаторы?",["с дикими зверями, например львами и медведями","с деревянными слонами","с сенаторами","с возничими"],"Бои с дикими зверями были особенно опасными."],
+ ["مع من كان المجالدون يتقاتلون أحياناً غير البشر؟",["مع حيوانات مفترسة مثل الأسود والدببة","مع فيلة من خشب","مع أعضاء مجلس الشيوخ","مع سائقي العربات"],"كان القتال مع الحيوانات المفترسة خطيراً جداً."]);
+q("spiele",1,["Warum war es so gefährlich, Gladiator zu sein?",["Man konnte schwer verletzt werden oder sterben.","Man konnte seine Sandalen verlieren.","Man bekam zu wenig Applaus.","Man musste viel Steuern zahlen."],"Viele Kämpfe waren brutal, manche gingen bis zum Tod."],
+ ["Why was being a gladiator so dangerous?",["You could be badly injured or die.","You could lose your sandals.","You got too little applause.","You had to pay a lot of tax."],"Many fights were brutal, some were to the death."],
+ ["Почему быть гладиатором было так опасно?",["Можно было получить тяжёлые раны или погибнуть.","Можно было потерять сандалии.","Было мало аплодисментов.","Нужно было платить большие налоги."],"Многие бои были жестокими, некоторые — до смерти."],
+ ["لماذا كان العمل كمجالد خطراً جداً؟",["كان يمكن أن يُصاب بجروح بالغة أو يموت.","كان يمكن أن يفقد صندله.","كان التصفيق قليلاً.","كان عليه دفع ضرائب كثيرة."],"كانت معارك كثيرة وحشية، وبعضها كان حتى الموت."]);
+q("spiele",1,["Was wurde dem Volk an Feiertagen geboten?",["Gladiatorenkämpfe, Tierhetzen und Wagenrennen","Mathestunden und Diktate","Wahlen für den Bürgermeister","Fußballturniere"],"An Feiertagen gab es Spiele: Kämpfe in der Arena, Tierhetzen, Wagenrennen und Theater."],
+ ["What was put on for the people on holidays?",["gladiator fights, animal hunts and chariot races","maths lessons and dictations","mayoral elections","football tournaments"],"On holidays there were games: fights in the arena, animal hunts, chariot races and theatre."],
+ ["Что устраивали для народа в праздники?",["бои гладиаторов, травлю зверей и гонки колесниц","уроки математики и диктанты","выборы мэра","футбольные турниры"],"В праздники проводили игры: бои на арене, травлю зверей, гонки колесниц и театр."],
+ ["ماذا كان يُقدَّم للشعب في أيام الأعياد؟",["معارك المجالدين وصيد الحيوانات وسباقات العربات","دروس الرياضيات والإملاء","انتخابات رئيس البلدية","بطولات كرة القدم"],"في الأعياد كانت تُقام ألعاب: معارك في الحلبة وصيد للحيوانات وسباقات عربات ومسرح."]);
+q("spiele",1,["Warum bezahlten die Kaiser teure Spiele für das Volk?",["Das Volk sollte zufrieden sein und den Kaiser mögen.","Die Germanen verlangten es.","So sparten sie Steuern.","Damit niemand mehr arbeiten musste."],"Mit „Brot und Spielen“ hielten die Kaiser das Volk bei Laune. So blieb es ruhig."],
+ ["Why did emperors pay for expensive games for the people?",["To keep the people happy and make them like the emperor.","The Germanic tribes demanded it.","To save taxes.","So that nobody had to work any more."],"With “bread and games” the emperors kept the people happy, so things stayed calm."],
+ ["Зачем императоры оплачивали дорогие игры для народа?",["Чтобы народ был доволен и любил императора.","Этого требовали германцы.","Чтобы сэкономить налоги.","Чтобы никто больше не работал."],"«Хлебом и зрелищами» императоры поддерживали хорошее настроение народа, и было спокойно."],
+ ["لماذا كان الأباطرة يدفعون ثمن ألعاب غالية للشعب؟",["ليبقى الشعب راضياً ويحبّ الإمبراطور.","لأن الجرمان طلبوا ذلك.","لتوفير الضرائب.","حتى لا يضطر أحد للعمل."],"بـ«الخبز والألعاب» أبقى الأباطرة الشعب راضياً، فبقي الوضع هادئاً."]);
+q("spiele",1,["Wie sahen viele Römer erfolgreiche Gladiatoren?",["als gefeierte Helden","als langweilige Beamte","als Feinde Roms","als Lehrer"],"Trotz der Gefahr wurden erfolgreiche Gladiatoren berühmt."],
+ ["How did many Romans see successful gladiators?",["as celebrated heroes","as boring officials","as enemies of Rome","as teachers"],"Despite the danger, successful gladiators became famous."],
+ ["Как многие римляне относились к успешным гладиаторам?",["как к знаменитым героям","как к скучным чиновникам","как к врагам Рима","как к учителям"],"Несмотря на опасность, успешные гладиаторы становились знаменитыми."],
+ ["كيف كان كثير من الرومان يرون المجالدين الناجحين؟",["كأبطال مشهورين","كموظفين مملّين","كأعداء لروما","كمعلّمين"],"رغم الخطر أصبح المجالدون الناجحون مشهورين."]);
+q("spiele",0,["Wer wurde meistens Gladiator?",["Sklaven und Kriegsgefangene","Senatoren","Kinder reicher Familien","Priester"],"Viele Gladiatoren waren Gefangene, die zum Kämpfen gezwungen wurden."],
+ ["Who usually became a gladiator?",["slaves and prisoners of war","senators","children of rich families","priests"],"Many gladiators were prisoners who were forced to fight."],
+ ["Кто обычно становился гладиатором?",["рабы и военнопленные","сенаторы","дети богатых семей","жрецы"],"Многие гладиаторы были пленниками, которых заставляли сражаться."],
+ ["من كان يصبح مجالداً في الغالب؟",["العبيد وأسرى الحرب","أعضاء مجلس الشيوخ","أبناء العائلات الغنية","الكهنة"],"كان كثير من المجالدين أسرى أُجبروا على القتال."]);
+q("spiele",0,["Gladiatoren waren meistens reiche Senatoren.","F","Falsch. Meistens waren es Sklaven und Kriegsgefangene."],
+ ["Gladiators were usually rich senators.","F","False. They were usually slaves and prisoners of war."],
+ ["Гладиаторами обычно были богатые сенаторы.","F","Неверно. Обычно это были рабы и военнопленные."],
+ ["كان المجالدون في الغالب أعضاء أغنياء في مجلس الشيوخ.","F","خطأ. كانوا في الغالب عبيداً وأسرى حرب."]);
+q("spiele",0,["Womit kämpfte ein Netzkämpfer?",["mit Dreizack und Wurfnetz","mit Pfeil und Bogen","mit Hammer und Meißel","mit Spaten und Spitzhacke"],"Der Netzkämpfer hatte ein Wurfnetz und einen Dreizack, aber kaum Rüstung."],
+ ["What did a net fighter fight with?",["a trident and a net","a bow and arrows","a hammer and chisel","a spade and pickaxe"],"The net fighter had a net and a trident but hardly any armour."],
+ ["Чем сражался гладиатор с сетью?",["трезубцем и сетью","луком и стрелами","молотом и долотом","лопатой и киркой"],"У него были сеть и трезубец, но почти не было доспехов."],
+ ["بماذا كان يقاتل مجالد الشبكة؟",["برمح ثلاثي وشبكة","بقوس وسهام","بمطرقة وإزميل","بمجرفة ومعول"],"كان لديه شبكة ورمح ثلاثي، لكن بلا درع تقريباً."]);
+q("spiele",0,["Welcher Kaiser eröffnete das Kolosseum?",["Kaiser Titus","Kaiser Augustus","Julius Caesar","Kaiser Nero"],"Kaiser Titus eröffnete das Kolosseum mit Spielen, die 100 Tage dauerten."],
+ ["Which emperor opened the Colosseum?",["Emperor Titus","Emperor Augustus","Julius Caesar","Emperor Nero"],"Emperor Titus opened the Colosseum with games that lasted 100 days."],
+ ["Какой император открыл Колизей?",["император Тит","император Август","Юлий Цезарь","император Нерон"],"Император Тит открыл Колизей играми, которые длились 100 дней."],
+ ["أيّ إمبراطور افتتح الكولوسيوم؟",["الإمبراطور تيتوس","الإمبراطور أغسطس","يوليوس قيصر","الإمبراطور نيرون"],"افتتح الإمبراطور تيتوس الكولوسيوم بألعاب استمرّت 100 يوم."]);
+// ---------- Sage ----------
+q("sage",1,["Wer war Romulus?",["laut Sage der Gründer Roms","ein berühmter Gladiator","ein Kaiser aus Germanien","der Baumeister des Kolosseums"],"Romulus gründete laut Sage zusammen mit seinem Zwillingsbruder Remus die Stadt Rom."],
+ ["Who was Romulus?",["according to legend, the founder of Rome","a famous gladiator","an emperor from Germania","the builder of the Colosseum"],"According to legend, Romulus founded Rome together with his twin brother Remus."],
+ ["Кто такой Ромул?",["по легенде основатель Рима","знаменитый гладиатор","император из Германии","строитель Колизея"],"По легенде Ромул основал Рим вместе с братом-близнецом Ремом."],
+ ["من هو رومولوس؟",["حسب الأسطورة مؤسّس روما","مجالد مشهور","إمبراطور من بلاد الجرمان","بنّاء الكولوسيوم"],"حسب الأسطورة أسّس رومولوس روما مع أخيه التوأم ريموس."]);
+q("sage",1,["Welche Rolle hatte die Stadt Rom im Römischen Reich?",["Sie war die Hauptstadt.","Sie war eine kleine Provinz.","Sie war ein Dorf in Germanien.","Sie war ein Lager am Limes."],"Rom war die Hauptstadt. Provinzen waren eroberte Gebiete, die von Rom aus regiert wurden."],
+ ["What role did the city of Rome play in the Roman Empire?",["It was the capital.","It was a small province.","It was a village in Germania.","It was a camp on the Limes."],"Rome was the capital. Provinces were conquered lands governed from Rome."],
+ ["Какую роль играл город Рим в Римской империи?",["Он был столицей.","Он был маленькой провинцией.","Он был деревней в Германии.","Он был лагерем на лимесе."],"Рим был столицей. Провинции — это завоёванные земли, которыми управляли из Рима."],
+ ["ما كان دور مدينة روما في الإمبراطورية الرومانية؟",["كانت العاصمة.","كانت ولاية صغيرة.","كانت قرية في بلاد الجرمان.","كانت معسكراً على الليمس."],"كانت روما العاصمة، والولايات أراضٍ مفتوحة تُحكم من روما."]);
+q("sage",0,["In welchem Jahr wurde Rom laut Sage gegründet?",["753 v. Chr.","1953 n. Chr.","75 n. Chr.","3000 v. Chr."],"Die Sage nennt das Jahr 753 v. Chr. Merkspruch: „7-5-3, Rom kroch aus dem Ei.“"],
+ ["In which year was Rome founded, according to legend?",["753 BC","AD 1953","AD 75","3000 BC"],"The legend names the year 753 BC."],
+ ["В каком году, по легенде, был основан Рим?",["в 753 году до н. э.","в 1953 году н. э.","в 75 году н. э.","в 3000 году до н. э."],"Легенда называет 753 год до н. э."],
+ ["في أيّ سنة تأسّست روما حسب الأسطورة؟",["753 قبل الميلاد","1953 ميلادية","75 ميلادية","3000 قبل الميلاد"],"تذكر الأسطورة سنة 753 قبل الميلاد."]);
+q("sage",0,["Wer rettete laut Sage die Zwillinge Romulus und Remus?",["eine Wölfin","ein Adler","eine Gans","ein Bär"],"Ein böser Onkel setzte die Kinder auf dem Tiber aus. Eine Wölfin rettete sie, ein Hirte zog sie auf."],
+ ["According to legend, who rescued the twins Romulus and Remus?",["a she-wolf","an eagle","a goose","a bear"],"An evil uncle abandoned the babies on the Tiber. A she-wolf saved them and a shepherd raised them."],
+ ["Кто, по легенде, спас близнецов Ромула и Рема?",["волчица","орёл","гусыня","медведь"],"Злой дядя бросил детей в Тибр. Волчица спасла их, а пастух вырастил."],
+ ["حسب الأسطورة، من أنقذ التوأمين رومولوس وريموس؟",["ذئبة","نسر","إوزّة","دبّ"],"ترك عمٌّ شرير الطفلين في نهر التيبر، فأنقذتهما ذئبة وربّاهما راعٍ."]);
+q("sage",0,["Laut Sage wurden Romulus und Remus von einer Bärin gerettet.","F","Falsch. Es war eine Wölfin. Ein Hirte zog die Zwillinge danach auf."],
+ ["According to legend, Romulus and Remus were saved by a she-bear.","F","False. It was a she-wolf. A shepherd then raised the twins."],
+ ["По легенде Ромула и Рема спасла медведица.","F","Неверно. Это была волчица. Потом близнецов вырастил пастух."],
+ ["حسب الأسطورة أنقذت دبّةٌ رومولوس وريموس.","F","خطأ. كانت ذئبة، ثم ربّى راعٍ التوأمين."]);
+q("sage",0,["An welchem Fluss liegt Rom?",["am Tiber","am Rhein","an der Elbe","am Nil"],"Der Tiber versorgte die Menschen mit Wasser und war ein wichtiger Handelsweg."],
+ ["Which river is Rome on?",["the Tiber","the Rhine","the Elbe","the Nile"],"The Tiber gave people water and was an important trade route."],
+ ["На какой реке стоит Рим?",["на Тибре","на Рейне","на Эльбе","на Ниле"],"Тибр давал людям воду и был важным торговым путём."],
+ ["على أيّ نهر تقع روما؟",["نهر التيبر","نهر الراين","نهر الإلبه","نهر النيل"],"كان نهر التيبر يمدّ الناس بالماء وكان طريقاً تجارياً مهماً."]);
+q("sage",0,["Seit wann lebten laut archäologischen Funden Bauern auf den Hügeln Roms?",["seit etwa 1000 v. Chr.","seit 2000 n. Chr.","seit 100 n. Chr.","seit 10 v. Chr."],"Um 1000 v. Chr. siedelten Bauern dort. Um 750 v. Chr. wuchsen die Siedlungen zur Stadt Rom zusammen."],
+ ["According to archaeological finds, since when did farmers live on the hills of Rome?",["since about 1000 BC","since AD 2000","since AD 100","since 10 BC"],"Farmers settled there around 1000 BC. Around 750 BC the villages grew together into the city of Rome."],
+ ["С какого времени, по данным археологов, на холмах Рима жили крестьяне?",["примерно с 1000 года до н. э.","с 2000 года н. э.","со 100 года н. э.","с 10 года до н. э."],"Около 1000 года до н. э. там поселились крестьяне. Около 750 года до н. э. поселения слились в город Рим."],
+ ["حسب الاكتشافات الأثرية، منذ متى عاش المزارعون على تلال روما؟",["منذ حوالي 1000 قبل الميلاد","منذ 2000 ميلادية","منذ 100 ميلادية","منذ 10 قبل الميلاد"],"استقرّ المزارعون هناك حوالي 1000 قبل الميلاد، وحوالي 750 قبل الميلاد اتّحدت القرى لتصبح مدينة روما."]);
+q("sage",0,["Warum war die Furt im Tiber so wichtig?",["Dort konnte man den Fluss überqueren, gut für Händler.","Dort badete der Kaiser.","Dort kämpften Gladiatoren.","Dort wohnte die Wölfin."],"An der Furt war der Fluss flach. Händler konnten ihn hier überqueren."],
+ ["Why was the ford in the Tiber so important?",["People could cross the river there, which was good for traders.","The emperor bathed there.","Gladiators fought there.","The she-wolf lived there."],"At the ford the river was shallow, so traders could cross it."],
+ ["Почему брод через Тибр был так важен?",["Там можно было перейти реку — удобно для торговцев.","Там купался император.","Там сражались гладиаторы.","Там жила волчица."],"У брода река была мелкой, и торговцы могли её перейти."],
+ ["لماذا كانت المخاضة في نهر التيبر مهمة جداً؟",["كان يمكن عبور النهر هناك، وهذا مفيد للتجّار.","كان الإمبراطور يستحمّ هناك.","كان المجالدون يتقاتلون هناك.","كانت الذئبة تعيش هناك."],"عند المخاضة كان النهر ضحلاً، فكان التجّار يعبرونه."]);
+// ---------- Handel & Sprache ----------
+q("handel",0,["Wie hieß die befestigte Grenze zwischen Römern und Germanen?",["Limes","Forum","Tiber","Aquädukt"],"Der Limes war eine Grenze mit Mauer oder Palisade, Wachtürmen und Toren."],
+ ["What was the fortified border between Romans and Germanic peoples called?",["the Limes","the Forum","the Tiber","the aqueduct"],"The Limes was a border with a wall or palisade, watchtowers and gates."],
+ ["Как называлась укреплённая граница между римлянами и германцами?",["лимес","форум","Тибр","акведук"],"Лимес был границей со стеной или частоколом, башнями и воротами."],
+ ["ما اسم الحدود المحصّنة بين الرومان والجرمان؟",["الليمس","الفوروم","التيبر","قناة المياه"],"كان الليمس حدوداً بسور أو سياج خشبي وأبراج مراقبة وبوابات."]);
+q("handel",0,["Welche Ware kauften die Römer gern von den Germanen?",["Bernstein","Olivenöl","Wein","Glas"],"Bernstein, Honig, Wachs, Felle und blonde Haare für Perücken waren bei den Römern beliebt."],
+ ["Which goods did Romans like to buy from the Germanic peoples?",["amber","olive oil","wine","glass"],"Amber, honey, wax, furs and blond hair for wigs were popular with Romans."],
+ ["Какой товар римляне охотно покупали у германцев?",["янтарь","оливковое масло","вино","стекло"],"Римлянам нравились янтарь, мёд, воск, меха и светлые волосы для париков."],
+ ["أيّ بضاعة كان الرومان يحبّون شراءها من الجرمان؟",["الكهرمان","زيت الزيتون","النبيذ","الزجاج"],"كان الرومان يحبّون الكهرمان والعسل والشمع والفراء والشعر الأشقر للشعر المستعار."]);
+q("handel",0,["Welche Ware wollten die Germanen gern von den Römern?",["Olivenöl","Bernstein","Felle","Honig"],"Wein, Gewürze und Olivenöl gab es im kalten Germanien nicht. Auch Schmuck und Glas waren begehrt."],
+ ["Which goods did the Germanic peoples want from the Romans?",["olive oil","amber","furs","honey"],"Wine, spices and olive oil did not exist in cold Germania. Jewellery and glass were also wanted."],
+ ["Какой товар германцы хотели получить от римлян?",["оливковое масло","янтарь","меха","мёд"],"Вина, пряностей и оливкового масла в холодной Германии не было. Ценились и украшения, и стекло."],
+ ["أيّ بضاعة أرادها الجرمان من الرومان؟",["زيت الزيتون","الكهرمان","الفراء","العسل"],"لم يكن في بلاد الجرمان الباردة نبيذ أو توابل أو زيت زيتون، وكانت الحُليّ والزجاج مطلوبة أيضاً."]);
+q("handel",0,["Die Germanen verkauften den Römern Olivenöl.","F","Falsch. Olivenöl kam aus dem Süden zu den Germanen. Die Germanen verkauften zum Beispiel Bernstein und Felle."],
+ ["The Germanic peoples sold olive oil to the Romans.","F","False. Olive oil came from the south to the Germanic peoples. They sold amber and furs, for example."],
+ ["Германцы продавали римлянам оливковое масло.","F","Неверно. Оливковое масло шло с юга к германцам. А германцы продавали, например, янтарь и меха."],
+ ["كان الجرمان يبيعون زيت الزيتون للرومان.","F","خطأ. كان زيت الزيتون يأتي من الجنوب إلى الجرمان، أما الجرمان فكانوا يبيعون مثلاً الكهرمان والفراء."]);
+q("handel",0,["Woraus machten die Römer Perücken?",["aus den blonden Haaren germanischer Frauen","aus Schafwolle","aus Pferdehaar","aus Stroh"],"Lange blonde Haare der Germaninnen waren in Rom sehr beliebt."],
+ ["What did Romans make wigs from?",["the blond hair of Germanic women","sheep's wool","horsehair","straw"],"The long blond hair of Germanic women was very popular in Rome."],
+ ["Из чего римляне делали парики?",["из светлых волос германских женщин","из овечьей шерсти","из конского волоса","из соломы"],"Длинные светлые волосы германок очень ценились в Риме."],
+ ["مِمَّ كان الرومان يصنعون الشعر المستعار؟",["من شعر النساء الجرمانيات الأشقر","من صوف الغنم","من شعر الخيل","من القش"],"كان الشعر الأشقر الطويل للنساء الجرمانيات محبوباً جداً في روما."]);
+q("handel",0,["Wo durften Römer und Germanen ihre Waren tauschen?",["an den bewachten Toren im Limes","im Kolosseum","im Senat","nur in Rom"],"An den Toren im Limes wurde gehandelt. Das war für beide Seiten nützlich."],
+ ["Where were Romans and Germanic peoples allowed to trade goods?",["at the guarded gates in the Limes","in the Colosseum","in the Senate","only in Rome"],"Trade happened at the gates in the Limes. It was useful for both sides."],
+ ["Где римлянам и германцам разрешалось обмениваться товарами?",["у охраняемых ворот в лимесе","в Колизее","в сенате","только в Риме"],"Торговали у ворот в лимесе. Это было выгодно обеим сторонам."],
+ ["أين سُمح للرومان والجرمان بتبادل البضائع؟",["عند البوابات المحروسة في الليمس","في الكولوسيوم","في مجلس الشيوخ","في روما فقط"],"كانت التجارة تجري عند بوابات الليمس، وكانت مفيدة للطرفين."]);
+q("handel",0,["Welches deutsche Wort kommt vom lateinischen „murus“?",["Mauer","Maus","Mutter","Musik"],"Viele deutsche Wörter stammen aus dem Lateinischen, zum Beispiel Mauer von murus."],
+ ["The Latin word “murus” means …",["wall","mouse","mother","music"],"Murus means wall. German “Mauer” and English “mural” come from it."],
+ ["Что значит латинское слово «murus»?",["стена","мышь","мать","музыка"],"Murus — это стена. От него произошло немецкое слово «Mauer»."],
+ ["ما معنى الكلمة اللاتينية «murus»؟",["سور أو جدار","فأر","أم","موسيقى"],"murus تعني جدار، ومنها جاءت الكلمة الألمانية «Mauer»."]);
+q("handel",0,["Welches deutsche Wort kommt vom lateinischen „fenestra“?",["Fenster","Fest","Feuer","Finger"],"Aus fenestra wurde Fenster."],
+ ["The Latin word “fenestra” means …",["window","party","fire","finger"],"Fenestra means window. German “Fenster” comes from it."],
+ ["Что значит латинское слово «fenestra»?",["окно","праздник","огонь","палец"],"Fenestra — это окно. Отсюда немецкое «Fenster»."],
+ ["ما معنى الكلمة اللاتينية «fenestra»؟",["نافذة","حفلة","نار","إصبع"],"fenestra تعني نافذة، ومنها الكلمة الألمانية «Fenster»."]);
+q("handel",0,["Welches deutsche Wort kommt vom lateinischen „strata“?",["Straße","Strafe","Stern","Strand"],"Die Römer bauten viele Straßen. Das Wort strata wanderte gleich mit."],
+ ["The Latin word “strata” means …",["street, road","punishment","star","beach"],"The Romans built many roads, and the word travelled with them: “street” comes from strata."],
+ ["Что значит латинское слово «strata»?",["дорога, улица","наказание","звезда","пляж"],"Римляне строили много дорог, и слово strata распространилось вместе с ними (нем. «Straße»)."],
+ ["ما معنى الكلمة اللاتينية «strata»؟",["طريق أو شارع","عقاب","نجمة","شاطئ"],"بنى الرومان طرقاً كثيرة، وانتقلت الكلمة معهم: منها الألمانية «Straße» والإنجليزية «street»."]);
+q("handel",0,["Welches deutsche Wort kommt vom lateinischen „vinum“?",["Wein","Wind","Winter","Wiese"],"Vinum wurde zu Wein."],
+ ["The Latin word “vinum” means …",["wine","wind","winter","meadow"],"Vinum became “wine”."],
+ ["Что значит латинское слово «vinum»?",["вино","ветер","зима","луг"],"Из vinum получилось слово «вино»."],
+ ["ما معنى الكلمة اللاتينية «vinum»؟",["نبيذ","ريح","شتاء","مرج"],"vinum تعني نبيذ."]);
+q("handel",0,["Aus welchem lateinischen Wort wurde der Stadtname Köln?",["colonia","caminus","camera","carrus"],"Colonia heißt Ansiedlung. Daraus wurde Köln."],
+ ["Which Latin word became the name of the German city Cologne (Köln)?",["colonia","caminus","camera","carrus"],"Colonia means settlement. It became Köln / Cologne."],
+ ["Из какого латинского слова произошло название города Кёльн?",["colonia","caminus","camera","carrus"],"Colonia значит «поселение». Отсюда Кёльн."],
+ ["من أيّ كلمة لاتينية جاء اسم مدينة كولن (كولونيا) الألمانية؟",["colonia","caminus","camera","carrus"],"colonia تعني مستوطنة، ومنها جاء اسم كولن."]);
+
+/* =====================================================================
+   NUMINA (eigene Figuren)
+   ===================================================================== */
+const O="#2b2137";
+const SP={
+ lupino:{n:"Lupino",t:"sage",s:`<path d="M48 42 Q61 33 57 21 Q54 33 45 37Z" fill="#8d8aa0" stroke="${O}" stroke-width="2"/><ellipse cx="36" cy="44" rx="16" ry="11" fill="#8d8aa0" stroke="${O}" stroke-width="2"/><rect x="25" y="49" width="6" height="9" rx="2" fill="#8d8aa0" stroke="${O}" stroke-width="2"/><rect x="40" y="49" width="6" height="9" rx="2" fill="#8d8aa0" stroke="${O}" stroke-width="2"/><path d="M14 23 L15 8 L25 19Z" fill="#7a7790" stroke="${O}" stroke-width="2"/><path d="M28 18 L34 6 L36 21Z" fill="#7a7790" stroke="${O}" stroke-width="2"/><circle cx="25" cy="30" r="12" fill="#a7a3b8" stroke="${O}" stroke-width="2"/><ellipse cx="17" cy="35" rx="7" ry="5" fill="#ece6f2" stroke="${O}" stroke-width="2"/><circle cx="12" cy="34" r="2.2" fill="${O}"/><circle cx="22" cy="27" r="2.3" fill="${O}"/><circle cx="30" cy="27" r="2.3" fill="${O}"/><circle cx="22.7" cy="26.3" r=".8" fill="#fff"/><circle cx="30.7" cy="26.3" r=".8" fill="#fff"/>`},
+ gansgard:{n:"Gansgard",t:"bauwerke",s:`<ellipse cx="38" cy="42" rx="18" ry="12" fill="#f7f5ee" stroke="${O}" stroke-width="2"/><path d="M40 38 Q48 34 54 40" fill="none" stroke="${O}" stroke-width="2"/><path d="M24 42 Q16 26 22 14 Q30 10 31 17 Q27 27 32 37Z" fill="#f7f5ee" stroke="${O}" stroke-width="2"/><circle cx="26" cy="15" r="7" fill="#f7f5ee" stroke="${O}" stroke-width="2"/><path d="M20 13 L10 16 L20 19Z" fill="#f39c34" stroke="${O}" stroke-width="2"/><circle cx="26" cy="13" r="2" fill="${O}"/><path d="M32 53 L30 60 L36 60 M44 53 L44 60 L50 60" fill="none" stroke="#f39c34" stroke-width="3"/>`},
+ testudix:{n:"Testudix",t:"legion",s:`<rect x="20" y="46" width="7" height="10" rx="2" fill="#7fb069" stroke="${O}" stroke-width="2"/><rect x="40" y="46" width="7" height="10" rx="2" fill="#7fb069" stroke="${O}" stroke-width="2"/><circle cx="11" cy="37" r="8" fill="#7fb069" stroke="${O}" stroke-width="2"/><circle cx="9" cy="35" r="2" fill="${O}"/><rect x="16" y="20" width="38" height="30" rx="6" fill="#b8322a" stroke="${O}" stroke-width="2"/><rect x="20" y="24" width="30" height="22" rx="4" fill="none" stroke="#e8b84a" stroke-width="2"/><path d="M35 24 V46 M20 35 H50" stroke="#e8b84a" stroke-width="2"/><circle cx="35" cy="35" r="5" fill="#e8b84a" stroke="${O}" stroke-width="2"/>`},
+ aquarill:{n:"Aquarill",t:"bauwerke",s:`<path d="M20 56 Q6 46 16 34 Q26 24 20 10 Q36 14 42 28 Q50 44 40 56Z" fill="#5fb3e0" stroke="${O}" stroke-width="2"/><path d="M22 50 Q30 46 36 52" fill="none" stroke="#cfeefc" stroke-width="3"/><path d="M28 22 Q34 18 38 24" fill="none" stroke="#cfeefc" stroke-width="2"/><circle cx="25" cy="36" r="2.5" fill="${O}"/><circle cx="34" cy="36" r="2.5" fill="${O}"/><path d="M27 42 Q30 45 33 42" fill="none" stroke="${O}" stroke-width="2"/><circle cx="52" cy="20" r="3" fill="#9fd6f2" stroke="${O}" stroke-width="1.5"/><circle cx="48" cy="10" r="2" fill="#9fd6f2" stroke="${O}" stroke-width="1.5"/>`},
+ amphorix:{n:"Amphorix",t:"handel",s:`<path d="M24 16 Q14 18 16 30" fill="none" stroke="${O}" stroke-width="3"/><path d="M40 16 Q50 18 48 30" fill="none" stroke="${O}" stroke-width="3"/><path d="M26 8 H38 V16 Q50 22 50 36 Q50 50 38 58 H26 Q14 50 14 36 Q14 22 26 16Z" fill="#c8743d" stroke="${O}" stroke-width="2"/><path d="M16 30 H48 M15 44 H49" stroke="#8e4a22" stroke-width="2"/><circle cx="27" cy="36" r="2.5" fill="${O}"/><circle cx="37" cy="36" r="2.5" fill="${O}"/><path d="M29 40 Q32 43 35 40" fill="none" stroke="${O}" stroke-width="2"/>`},
+ lucernix:{n:"Lucernix",t:"wohnen",s:`<path d="M54 40 Q46 30 54 16 Q62 30 54 40Z" fill="#ffb347" stroke="${O}" stroke-width="2"/><path d="M54 37 Q51 31 54 25 Q57 31 54 37Z" fill="#ffe08a"/><path d="M44 42 L56 40 L54 46 L44 48Z" fill="#b9825a" stroke="${O}" stroke-width="2"/><ellipse cx="30" cy="44" rx="20" ry="10" fill="#b9825a" stroke="${O}" stroke-width="2"/><path d="M10 42 Q2 36 8 30" fill="none" stroke="${O}" stroke-width="3"/><circle cx="24" cy="43" r="2.3" fill="${O}"/><circle cx="34" cy="43" r="2.3" fill="${O}"/><path d="M26 48 Q29 50 32 48" fill="none" stroke="${O}" stroke-width="2"/><ellipse cx="30" cy="36" rx="8" ry="3" fill="#8e5f3c" stroke="${O}" stroke-width="1.5"/>`},
+ vaporella:{n:"Vaporella",t:"wohnen",s:`<g fill="#eef3f8" stroke="${O}" stroke-width="2"><circle cx="20" cy="38" r="12"/><circle cx="46" cy="40" r="11"/><circle cx="33" cy="30" r="15"/><rect x="18" y="38" width="30" height="13" rx="6" stroke="none"/></g><path d="M12 46 Q20 52 32 51 Q44 52 54 46" fill="none" stroke="${O}" stroke-width="2"/><circle cx="27" cy="34" r="2.5" fill="${O}"/><circle cx="39" cy="34" r="2.5" fill="${O}"/><circle cx="23" cy="40" r="3" fill="#f5b3c2"/><circle cx="43" cy="40" r="3" fill="#f5b3c2"/><path d="M30 40 Q33 43 36 40" fill="none" stroke="${O}" stroke-width="2"/><path d="M22 14 Q18 8 22 4 M34 12 Q30 7 34 2 M46 16 Q42 10 46 6" fill="none" stroke="#b9c7d6" stroke-width="2"/>`},
+ quadrigo:{n:"Quadrigo",t:"spiele",s:`<path d="M20 58 L24 32 Q26 14 40 12 Q51 12 53 22 L56 34 Q52 40 45 35 L41 31 L39 58Z" fill="#9b6a43" stroke="${O}" stroke-width="2"/><path d="M29 18 Q31 4 45 5 Q38 10 37 17Z" fill="#c0392b" stroke="${O}" stroke-width="2"/><path d="M24 30 Q20 20 28 16" fill="none" stroke="#5a3a22" stroke-width="4"/><circle cx="44" cy="22" r="2.5" fill="${O}"/><circle cx="52" cy="32" r="1.5" fill="${O}"/><path d="M30 44 H40" stroke="#e3b04b" stroke-width="3"/>`},
+ leontus:{n:"Leontus",t:"spiele",s:`<circle cx="32" cy="32" r="24" fill="#c97b26" stroke="${O}" stroke-width="2"/><g fill="#a95f17"><circle cx="12" cy="24" r="6"/><circle cx="52" cy="24" r="6"/><circle cx="12" cy="42" r="6"/><circle cx="52" cy="42" r="6"/><circle cx="32" cy="9" r="6"/><circle cx="32" cy="55" r="6"/></g><circle cx="32" cy="34" r="15" fill="#f0c060" stroke="${O}" stroke-width="2"/><circle cx="21" cy="21" r="4" fill="#f0c060" stroke="${O}" stroke-width="2"/><circle cx="43" cy="21" r="4" fill="#f0c060" stroke="${O}" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="${O}"/><circle cx="38" cy="31" r="2.5" fill="${O}"/><path d="M29 37 L35 37 L32 41Z" fill="${O}"/><path d="M27 44 Q32 48 37 44" fill="none" stroke="${O}" stroke-width="2"/>`},
+ sucinix:{n:"Sucinix",t:"handel",s:`<path d="M18 30 L6 24 M18 40 L5 42 M20 48 L10 56 M46 30 L58 24 M46 40 L59 42 M44 48 L54 56" stroke="${O}" stroke-width="2.5"/><ellipse cx="32" cy="40" rx="16" ry="18" fill="#f2a33a" stroke="${O}" stroke-width="2"/><path d="M32 24 V58" stroke="#b8701a" stroke-width="2"/><ellipse cx="26" cy="36" rx="4" ry="6" fill="#ffd98a" opacity=".8"/><circle cx="32" cy="20" r="9" fill="#6b3f12" stroke="${O}" stroke-width="2"/><path d="M28 12 Q24 4 18 6 M36 12 Q40 4 46 6" fill="none" stroke="${O}" stroke-width="2"/><circle cx="29" cy="19" r="2" fill="#fff"/><circle cx="35" cy="19" r="2" fill="#fff"/>`},
+ aquilinus:{n:"Aquilinus",t:"legion",s:`<path d="M20 30 Q3 30 4 48 Q12 40 22 42Z" fill="#a87a28" stroke="${O}" stroke-width="2"/><path d="M44 30 Q61 30 60 48 Q52 40 42 42Z" fill="#a87a28" stroke="${O}" stroke-width="2"/><path d="M32 18 Q46 22 46 40 Q40 54 32 57 Q24 54 18 40 Q18 22 32 18Z" fill="#c99a3a" stroke="${O}" stroke-width="2"/><circle cx="32" cy="18" r="10" fill="#f4f1e8" stroke="${O}" stroke-width="2"/><path d="M29 20 L32 30 L35 20Z" fill="#f3c13a" stroke="${O}" stroke-width="1.5"/><circle cx="28" cy="16" r="2" fill="${O}"/><circle cx="36" cy="16" r="2" fill="${O}"/><path d="M26 57 L24 62 M38 57 L40 62" stroke="#f3c13a" stroke-width="3"/>`},
+ tesserix:{n:"Tesserix",t:"bauwerke",s:`<rect x="6" y="30" width="10" height="16" rx="3" fill="#8a8f9c" stroke="${O}" stroke-width="2"/><rect x="48" y="30" width="10" height="16" rx="3" fill="#8a8f9c" stroke="${O}" stroke-width="2"/><g stroke="${O}" stroke-width="2"><rect x="16" y="10" width="11" height="11" fill="#c2412d"/><rect x="27" y="10" width="11" height="11" fill="#e3b04b"/><rect x="38" y="10" width="11" height="11" fill="#2f6f9a"/><rect x="16" y="21" width="11" height="11" fill="#e3b04b"/><rect x="27" y="21" width="11" height="11" fill="#f4e9cf"/><rect x="38" y="21" width="11" height="11" fill="#c2412d"/><rect x="16" y="32" width="11" height="11" fill="#2f6f9a"/><rect x="27" y="32" width="11" height="11" fill="#c2412d"/><rect x="38" y="32" width="11" height="11" fill="#e3b04b"/><rect x="18" y="43" width="10" height="14" fill="#8a8f9c"/><rect x="37" y="43" width="10" height="14" fill="#8a8f9c"/></g><circle cx="30" cy="26" r="2" fill="${O}"/><circle cx="35" cy="26" r="2" fill="${O}"/>`},
+ monumentus:{n:"Monumentus",t:"bauwerke",s:`<rect x="12" y="6" width="40" height="8" rx="2" fill="#efe6d2" stroke="${O}" stroke-width="2"/><path d="M12 10 Q6 10 8 16 M52 10 Q58 10 56 16" fill="none" stroke="${O}" stroke-width="2"/><rect x="17" y="14" width="30" height="40" fill="#f4eee0" stroke="${O}" stroke-width="2"/><path d="M23 18 V50 M29 18 V50 M35 18 V50 M41 18 V50" stroke="#cfc3a8" stroke-width="2"/><rect x="10" y="54" width="44" height="7" rx="2" fill="#efe6d2" stroke="${O}" stroke-width="2"/><rect x="21" y="24" width="22" height="10" rx="4" fill="#f4eee0"/><circle cx="27" cy="29" r="3" fill="${O}"/><circle cx="37" cy="29" r="3" fill="${O}"/><path d="M27 39 H37" stroke="${O}" stroke-width="2.5"/><path d="M14 6 Q22 -2 32 4 Q42 -2 50 6" fill="none" stroke="#e3b04b" stroke-width="3"/>`}
+};
+const SPD={
+de:{lupino:"Ein Wolfsjunges vom Tiberufer. Es erinnert an die Wölfin aus der Sage, die Romulus und Remus gerettet haben soll.",gansgard:"Eine wachsame Gans vom Kapitol. Der Sage nach weckten Gänse die Römer, als die Gallier nachts angreifen wollten.",testudix:"Eine Schildkröte mit einem Panzer wie ein Scutum. In der Schildkröten-Formation hielten Legionäre ihre Schilde zusammen.",aquarill:"Ein Wassergeist, der durch die Aquädukte flitzt. Aquädukte brachten Trinkwasser über weite Strecken bis nach Rom.",amphorix:"Eine lebendige Amphore. In Amphoren handelten die Römer mit Wein und Olivenöl, Waren, die die Germanen gern kauften.",lucernix:"Ein Öllämpchen aus der Insula. Elektrisches Licht gab es nicht, offenes Feuer brachte Licht, aber auch Brandgefahr.",vaporella:"Ein Dampfwölkchen aus den Thermen. Dort badeten die Römer warm, geheizt mit dem Hypokaustum unter dem Boden.",quadrigo:"Ein flinkes Rennpferdchen. Im Circus Maximus feuerten über 150 000 Menschen die Wagenrennen an.",leontus:"Ein Löwe aus der Arena. Gladiatoren mussten manchmal gegen wilde Tiere wie Löwen und Bären kämpfen.",sucinix:"Ein Käfer aus Bernstein. Bernstein von der Ostsee war bei den Römern sehr begehrt und wurde am Limes getauscht.",aquilinus:"Ein junger Adler. Der Adler war das wichtigste Feldzeichen einer Legion, die etwa 6000 Fußsoldaten hatte.",tesserix:"Ein Wesen aus Mosaiksteinchen. Mosaike schmückten Böden in Villen und Thermen.",monumentus:"Der Wächter des Kapitols. Hier stand der Tempel des Jupiter, des wichtigsten Staatsgottes der Römer."},
+en:{lupino:"A wolf cub from the banks of the Tiber. It recalls the she-wolf from the legend who is said to have saved Romulus and Remus.",gansgard:"A watchful goose from the Capitol. According to legend, geese woke the Romans when the Gauls attacked at night.",testudix:"A tortoise whose shell looks like a scutum. In the tortoise formation, legionaries held their shields together.",aquarill:"A water spirit zooming through the aqueducts, which carried drinking water over long distances to Rome.",amphorix:"A living amphora. Romans traded wine and olive oil in amphorae, goods the Germanic peoples liked to buy.",lucernix:"A little oil lamp from an insula. There was no electric light; open flames gave light but also caused fires.",vaporella:"A puff of steam from the baths, where Romans bathed in warm water heated by a hypocaust under the floor.",quadrigo:"A swift racehorse. In the Circus Maximus more than 150,000 people cheered the chariot races.",leontus:"A lion from the arena. Gladiators sometimes had to fight wild animals like lions or bears.",sucinix:"A beetle made of amber. Amber from the Baltic was much wanted by the Romans and traded at the Limes.",aquilinus:"A young eagle. The eagle was the most important standard of a legion of about 6,000 foot soldiers.",tesserix:"A creature made of mosaic stones. Mosaics decorated the floors of villas and baths.",monumentus:"Guardian of the Capitol, where the temple of Jupiter, the most important state god, stood."},
+ru:{lupino:"Волчонок с берега Тибра. Он напоминает волчицу из легенды, которая спасла Ромула и Рема.",gansgard:"Бдительный гусь с Капитолия. По легенде гуси разбудили римлян, когда галлы напали ночью.",testudix:"Черепаха с панцирем как скутум. В строю «черепаха» легионеры смыкали щиты.",aquarill:"Водный дух, который мчится по акведукам. Они доставляли питьевую воду в Рим издалека.",amphorix:"Живая амфора. В амфорах римляне перевозили вино и оливковое масло, которые охотно покупали германцы.",lucernix:"Масляная лампа из инсулы. Электричества не было: огонь давал свет, но и угрожал пожаром.",vaporella:"Облачко пара из терм, где римляне мылись в тёплой воде. Пол грел гипокауст.",quadrigo:"Быстрая скаковая лошадка. В Большом цирке гонки колесниц смотрели больше 150 000 человек.",leontus:"Лев с арены. Гладиаторам иногда приходилось сражаться с дикими зверями.",sucinix:"Жук из янтаря. Балтийский янтарь очень ценили римляне и выменивали его на лимесе.",aquilinus:"Молодой орёл. Орёл был главным знаменем легиона, где было около 6000 пехотинцев.",tesserix:"Существо из камешков мозаики. Мозаики украшали полы вилл и терм.",monumentus:"Страж Капитолия, где стоял храм Юпитера — главного бога государства."},
+ar:{lupino:"جرو ذئب من ضفة نهر التيبر، يذكّر بالذئبة التي أنقذت رومولوس وريموس في الأسطورة.",gansgard:"إوزّة يقِظة من الكابيتول. حسب الأسطورة أيقظ الإوزّ الرومان عندما هاجم الغاليون ليلاً.",testudix:"سلحفاة درعها يشبه السكوتوم. في تشكيل «السلحفاة» كان الجنود يضمّون دروعهم معاً.",aquarill:"روح مائية تنطلق عبر قنوات المياه التي كانت تنقل ماء الشرب من بعيد إلى روما.",amphorix:"جرّة (أمفورا) حيّة. كان الرومان يتاجرون بالنبيذ وزيت الزيتون في الجرار، وكان الجرمان يحبّون شراءها.",lucernix:"مصباح زيت صغير من الإنسولا. لم تكن هناك كهرباء، والنار المكشوفة كانت تعطي الضوء لكنها تسبّب الحرائق.",vaporella:"سحابة بخار من الحمّامات، حيث كان الرومان يستحمّون بماء دافئ تسخّنه الهيبوكوست تحت الأرضية.",quadrigo:"حصان سباق سريع. في السيرك الأكبر كان أكثر من 150000 شخص يشجّعون سباقات العربات.",leontus:"أسد من الحلبة. كان على المجالدين أحياناً قتال حيوانات مفترسة كالأسود والدببة.",sucinix:"خنفساء من الكهرمان. كان كهرمان بحر البلطيق مطلوباً جداً عند الرومان ويُتبادل عند الليمس.",aquilinus:"نسر صغير. كان النسر أهم راية للفيلق الذي ضمّ حوالي 6000 جندي مشاة.",tesserix:"كائن من حجارة الفسيفساء. كانت الفسيفساء تزيّن أرضيات الفيلات والحمّامات.",monumentus:"حارس الكابيتول، حيث كان معبد جوبيتر أهم آلهة الدولة."}};
+const svg=k=>`<svg viewBox="0 0 64 64" role="img" aria-label="${SP[k].n}">${SP[k].s}</svg>`;
+const ORDER=Object.keys(SP);
+const nm=k=>SP[k].n;
+
+/* =====================================================================
+   ORTE, FIGUREN, TEXTE
+   ===================================================================== */
+const LBL={
+de:{kastell:"KASTELL",kapitol:"KAPITOL",forum:"FORUM ROMANUM",domus:"DOMUS",kolosseum:"KOLOSSEUM",thermen:"THERMEN",circus:"CIRCUS MAXIMUS",insula:"INSULA",tiber:"TIBER",limes:"LIMES",germ:"GERMANIEN",latium:"LATIUM"},
+en:{kastell:"FORT",kapitol:"CAPITOL",forum:"FORUM ROMANUM",domus:"DOMUS",kolosseum:"COLOSSEUM",thermen:"BATHS",circus:"CIRCUS MAXIMUS",insula:"INSULA",tiber:"TIBER",limes:"LIMES",germ:"GERMANIA",latium:"LATIUM"},
+ru:{kastell:"КРЕПОСТЬ",kapitol:"КАПИТОЛИЙ",forum:"РИМСКИЙ ФОРУМ",domus:"ДОМУС",kolosseum:"КОЛИЗЕЙ",thermen:"ТЕРМЫ",circus:"БОЛЬШОЙ ЦИРК",insula:"ИНСУЛА",tiber:"ТИБР",limes:"ЛИМЕС",germ:"ГЕРМАНИЯ",latium:"ЛАЦИЙ"},
+ar:{kastell:"الحصن",kapitol:"الكابيتول",forum:"الفوروم الروماني",domus:"الدوموس",kolosseum:"الكولوسيوم",thermen:"الحمّامات",circus:"السيرك الأكبر",insula:"الإنسولا",tiber:"التيبر",limes:"الليمس",germ:"بلاد الجرمان",latium:"لاتيوم"}};
+const PLACE={
+de:{d_kastell:"Das Kastell der Legion. Der Tag ist streng geplant: um 6 Uhr aufstehen, Wachdienst, Waffenübungen und lange Märsche. Abends entspannen die Soldaten in der Lagertherme.",d_kapitol:"Der Tempel des Jupiter auf dem Kapitol. Jupiter war der wichtigste Staatsgott der Römer. Der Tempel brannte mehrmals ab und wurde immer wieder aufgebaut.",d_domus:"Eine Domus, das Haus einer reichen Familie. Vorne liegt das Atrium mit Wasserbecken und Hausaltar, hinten ein Garten mit Säulenhalle und ein Speiseraum mit Liegen.",d_thermen:"Die Thermen: große öffentliche Badeanlagen. Das Wasser kommt über Aquädukte, der Boden wird mit dem Hypokaustum beheizt. Am Brunnen kannst du dein Team heilen.",d_ins1:"Deine Insula! Unten sind Läden und Werkstätten, oben die Wohnungen. Bis zu 400 Menschen wohnen hier. Toiletten gibt es nicht: Alle gehen in die öffentlichen Latrinen.",d_ins2:"Im Erdgeschoss dieser Insula ist eine Garküche (Thermopolium). In den Etagenwohnungen darf man meist nicht kochen, die Brandgefahr ist zu groß.",
+ s_circus:"Circus Maximus: 621 m lang, 118 m breit, das größte Bauwerk Roms. Über 150 000 Menschen sehen hier Wagen- und Pferderennen.",s_aqua:"Aquädukt: Diese Wasserleitung bringt frisches Trinkwasser von Quellen außerhalb der Stadt bis nach Rom.",s_way:"Wegweiser: Norden zum Limes und nach Germanien. Westen über die Furt im Tiber nach Latium. Osten zum Kolosseum. Süden zu Thermen und Circus Maximus.",
+ W:"Der Limes: Palisade und Wachtürme an der Grenze zwischen Römern und Germanen.",Q:"Ein Wachturm am Limes. Von hier aus beobachten Soldaten die Grenze.",A:"Die Bögen des Aquädukts tragen die Wasserleitung.",b:"Die Mittelbarriere (Spina) teilt die Rennbahn. Die Gespanne umrunden sie mehrmals.",K:"Die Mauern des Kolosseums: vier Stockwerke, 50 Meter hoch.",G:"Die Grotte der Wölfin. Hier soll die Wölfin Romulus und Remus gesäugt haben.",E:"Der Eingang zum Kolosseum. Hier finden Gladiatorenkämpfe und Tierhetzen statt.",
+ fountain:["Du trinkst vom frischen Aquädukt-Wasser. Dein Team ist wieder voll fit!","Tipp: In den Thermen gibt es auch eine Fußbodenheizung, das Hypokaustum."]},
+en:{d_kastell:"The legion's fort. The day is strictly planned: get up at 6, guard duty, weapons training and long marches. In the evening the soldiers relax in the camp baths.",d_kapitol:"The temple of Jupiter on the Capitol. Jupiter was the Romans' most important state god. The temple burned down several times and was always rebuilt.",d_domus:"A domus, the house of a rich family. At the front is the atrium with a water basin and household altar; at the back a garden with a colonnade and a dining room with couches.",d_thermen:"The baths: large public bathing halls. The water comes through aqueducts, the floor is heated by a hypocaust. You can heal your team at the fountain.",d_ins1:"Your insula! Shops and workshops downstairs, flats above. Up to 400 people live here. There are no toilets: everyone uses the public latrines.",d_ins2:"On the ground floor of this insula is a street kitchen (thermopolium). Cooking in the flats is usually forbidden because of the fire risk.",
+ s_circus:"Circus Maximus: 621 m long, 118 m wide, the largest building in Rome. More than 150,000 people watch chariot and horse races here.",s_aqua:"Aqueduct: this water pipeline brings fresh drinking water from springs outside the city all the way to Rome.",s_way:"Signpost: north to the Limes and Germania. West across the ford in the Tiber to Latium. East to the Colosseum. South to the baths and the Circus Maximus.",
+ W:"The Limes: palisade and watchtowers on the border between Romans and Germanic peoples.",Q:"A watchtower on the Limes. Soldiers watch the border from here.",A:"The arches of the aqueduct carry the water channel.",b:"The central barrier (spina) divides the racetrack. The chariots race around it several times.",K:"The walls of the Colosseum: four storeys, 50 metres high.",G:"The grotto of the she-wolf. This is where she is said to have nursed Romulus and Remus.",E:"The entrance to the Colosseum. Gladiator fights and animal hunts take place here.",
+ fountain:["You drink fresh aqueduct water. Your team is fully fit again!","Tip: the baths also have underfloor heating, the hypocaust."]},
+ru:{d_kastell:"Крепость легиона. День расписан строго: подъём в 6 часов, караул, учения с оружием и долгие марши. Вечером солдаты отдыхают в лагерных термах.",d_kapitol:"Храм Юпитера на Капитолии. Юпитер был главным богом римского государства. Храм несколько раз сгорал и всегда отстраивался заново.",d_domus:"Домус — дом богатой семьи. Спереди атрий с бассейном и домашним алтарём, сзади сад с колоннадой и столовая с ложами.",d_thermen:"Термы — большие общественные бани. Вода приходит по акведукам, пол греет гипокауст. У фонтана можно вылечить команду.",d_ins1:"Твоя инсула! Внизу лавки и мастерские, выше квартиры. Здесь живут до 400 человек. Туалетов нет: все ходят в общественные латрины.",d_ins2:"На первом этаже этой инсулы — харчевня (термополий). Готовить в квартирах обычно запрещено из-за риска пожара.",
+ s_circus:"Большой цирк: 621 м в длину, 118 м в ширину — самое большое сооружение Рима. Здесь больше 150 000 человек смотрят гонки колесниц и скачки.",s_aqua:"Акведук: этот водопровод приносит свежую питьевую воду из источников за городом прямо в Рим.",s_way:"Указатель: на север — к лимесу и в Германию. На запад через брод — в Лаций. На восток — к Колизею. На юг — к термам и Большому цирку.",
+ W:"Лимес: частокол и башни на границе между римлянами и германцами.",Q:"Сторожевая башня на лимесе. Отсюда солдаты следят за границей.",A:"Арки акведука несут водный канал.",b:"Центральная стенка (спина) делит дорожку. Колесницы объезжают её несколько раз.",K:"Стены Колизея: четыре яруса, 50 метров в высоту.",G:"Грот волчицы. Говорят, здесь она выкормила Ромула и Рема.",E:"Вход в Колизей. Здесь проходят бои гладиаторов и травля зверей.",
+ fountain:["Ты пьёшь свежую воду из акведука. Команда снова полна сил!","Подсказка: в термах есть и тёплый пол — гипокауст."]},
+ar:{d_kastell:"حصن الفيلق. اليوم منظَّم بدقّة: الاستيقاظ في السادسة، ثم الحراسة والتدريب بالسلاح والمسيرات الطويلة. وفي المساء يرتاح الجنود في حمّام المعسكر.",d_kapitol:"معبد جوبيتر على الكابيتول. كان جوبيتر أهم إله للدولة الرومانية. احترق المعبد عدة مرات وأُعيد بناؤه دائماً.",d_domus:"الدوموس بيت عائلة غنية. في الأمام الأتريوم مع حوض ماء ومذبح البيت، وفي الخلف حديقة ورواق أعمدة وغرفة طعام بأرائك.",d_thermen:"الحمّامات العامة: أماكن استحمام كبيرة. يأتي الماء عبر القنوات، وتُدفّأ الأرضية بالهيبوكوست. عند النافورة يمكنك علاج فريقك.",d_ins1:"هذه إنسولتك! في الأسفل محلات وورش، وفي الأعلى الشقق. يعيش هنا حتى 400 شخص. لا توجد مراحيض: الجميع يذهب إلى المراحيض العامة.",d_ins2:"في الطابق الأرضي من هذه الإنسولا مطعم شارع (ثيرموبوليوم). الطبخ في الشقق ممنوع غالباً بسبب خطر الحريق.",
+ s_circus:"السيرك الأكبر: طوله 621 م وعرضه 118 م، أكبر بناء في روما. يشاهد هنا أكثر من 150000 شخص سباقات العربات والخيول.",s_aqua:"قناة المياه: تجلب ماء الشرب العذب من ينابيع خارج المدينة حتى روما.",s_way:"لافتة: شمالاً إلى الليمس وبلاد الجرمان. غرباً عبر المخاضة إلى لاتيوم. شرقاً إلى الكولوسيوم. جنوباً إلى الحمّامات والسيرك الأكبر.",
+ W:"الليمس: سياج خشبي وأبراج مراقبة على الحدود بين الرومان والجرمان.",Q:"برج مراقبة على الليمس. من هنا يراقب الجنود الحدود.",A:"أقواس قناة المياه تحمل مجرى الماء.",b:"الحاجز الأوسط (السبينا) يقسم مضمار السباق، وتدور العربات حوله عدة مرات.",K:"جدران الكولوسيوم: أربعة طوابق وارتفاع 50 متراً.",G:"مغارة الذئبة. يُقال إنها أرضعت رومولوس وريموس هنا.",E:"مدخل الكولوسيوم. هنا تُقام معارك المجالدين وصيد الحيوانات.",
+ fountain:["تشرب ماءً عذباً من قناة المياه. فريقك بكامل قوته من جديد!","معلومة: في الحمّامات تدفئة تحت الأرضية أيضاً، اسمها الهيبوكوست."]}};
+const PL=k=>GX(PLACE[L][k]!==undefined?PLACE[L][k]:PLACE.de[k]);
+
+const NPCN={
+de:{mutter:"Mutter Aurelia",gaius:"Nachbar Gaius",faust:"Hirte Faustulus",livia:"Händlerin Livia",felix:"Händler Felix",wache:"Torwache",kind:"Julia, 7 Jahre",legion:"Zenturio Rufus",bauwerke:"Baumeister Vitus",familie:"Matrona Cornelia",spiele:"Lanista Brutus",final:"Priesterin Minerva"},
+en:{mutter:"Mother Aurelia",gaius:"Neighbour Gaius",faust:"Shepherd Faustulus",livia:"Trader Livia",felix:"Trader Felix",wache:"Gate guard",kind:"Julia, age 7",legion:"Centurion Rufus",bauwerke:"Master builder Vitus",familie:"Matron Cornelia",spiele:"Lanista Brutus",final:"Priestess Minerva"},
+ru:{mutter:"Мама Аврелия",gaius:"Сосед Гай",faust:"Пастух Фаустул",livia:"Торговка Ливия",felix:"Торговец Феликс",wache:"Стражник",kind:"Юлия, 7 лет",legion:"Центурион Руф",bauwerke:"Зодчий Вит",familie:"Матрона Корнелия",spiele:"Ланиста Брут",final:"Жрица Минерва"},
+ar:{mutter:"الأم أوريليا",gaius:"الجار غايوس",faust:"الراعي فاوستولوس",livia:"التاجرة ليفيا",felix:"التاجر فيليكس",wache:"حارس البوابة",kind:"يوليا، 7 سنوات",legion:"قائد المئة روفوس",bauwerke:"البنّاء فيتوس",familie:"السيدة كورنيليا",spiele:"مدرّب المجالدين بروتوس",final:"الكاهنة مينيرفا"}};
+const npcName=id=>G(NPCN[L][id]);
+
+const TALK={
+de:{mother1:["Salve, mein Kind! Heute ist ein großer Tag.","Vier Meister in Rom prüfen dein Wissen: Zenturio Rufus am Kastell, Baumeister Vitus am Forum, Matrona Cornelia an der Domus und Lanista Brutus am Kolosseum.","Von jedem bekommst du einen Lorbeerkranz. Mit allen vieren darfst du zur Kaiserlichen Prüfung auf dem Kapitol.","Im hohen Gras, im Wald und im Sand des Circus leben wilde Numina. Beantworte Fragen, um sie zu besiegen, und fang sie mit Amphoren!","Wenn dein Team müde ist, komm zu mir oder trink am Brunnen der Thermen."],
+ mother2:["Schön, dass du da bist. Ruh dich aus, dein Team ist wieder fit!","Du hast {n} von 4 Lorbeerkränzen. Wenn du alle hast, geh zu Priesterin Minerva am Kapitol."],
+ gaius:["Ich wohne ganz oben im dritten Stock, „zwischen Himmel und Erde“.","Die oberen Stockwerke sind aus Holz. Ich habe Angst vor Feuer und davor, dass das Haus einstürzt.","Wasser gibt es nur unten. Und für die Toilette muss ich zur öffentlichen Latrine laufen."],
+ faust:["Ich bin ein Hirte. Kennst du die Sage?","Ein böser Onkel setzte die Zwillinge Romulus und Remus auf dem Tiber aus. Eine Wölfin rettete sie, ein Hirte zog sie auf.","Später besiegten sie den Onkel und gründeten 753 v. Chr. die Stadt Rom.","Die Wissenschaft sagt: Schon um 1000 v. Chr. siedelten Bauern hier auf den Hügeln. Um 750 v. Chr. wuchsen die Siedlungen zur Stadt zusammen."],
+ full:"Salve! Deine Amphoren sind voll.",livia_got:"Du brauchst Amphoren? Hier, ich fülle deinen Vorrat auf 5 auf.",livia:["Das Forum Romanum ist keine Straße, sondern ein großer Platz: Marktplatz, Versammlungsort und Festplatz.","Dort drüben ist die Kurie, in der sich der Senat trifft."],
+ felix_got:"Ich handle mit den Germanen. Hier, nimm Amphoren mit, jetzt hast du 5.",felix:["Die Römer kaufen gern Bernstein, Honig, Wachs, Felle und blonde Haare für Perücken.","Die Germanen wollen Wein, Gewürze, Olivenöl, Schmuck und Gefäße aus Glas."],
+ wache:["Halt! Hier ist der Limes, die Grenze zu Germanien.","An diesem Tor dürfen Römer und Germanen ihre Waren tauschen. Pass im Wald auf wilde Numina auf!"],
+ kind:["Ich bin Julia und gehe seit diesem Jahr zur Schule. Mit sieben fängt man an!","Ich spiele gern mit meiner Puppe aus Ton. Mein Bruder spielt mit Würfeln aus Knochen.","Mit zwölf muss ich die Schule verlassen und Kochen und Nähen lernen. Mein Bruder darf weiter Griechisch und Redekunst lernen."],
+ locked:["Ich bin Minerva, Priesterin auf dem Kapitol. Du hast {n} von 4 Lorbeerkränzen.","Komm wieder, wenn du alle vier hast. Dann prüfe ich dein Wissen über alle Themen."],
+ finaldone:"Du hast die Kaiserliche Prüfung schon bestanden. Möchtest du sie noch einmal üben?",again:"Du hast mich schon besiegt. Willst du noch einmal üben? Dann los!",
+ intro:["Willkommen in Rom! Du wohnst mit deiner Mutter in einer Insula, einem großen Wohnblock.","Dein erstes Tier ist {sp}. Sprich mit deiner Mutter, sie steht direkt vor dir (Leertaste oder A)."]},
+en:{mother1:["Salve, my child! Today is a big day.","Four masters in Rome will test your knowledge: Centurion Rufus at the fort, master builder Vitus at the Forum, Matron Cornelia at the domus and Lanista Brutus at the Colosseum.","Each of them gives you a laurel wreath. With all four you may take the Imperial Exam on the Capitol.","Wild Numina live in the tall grass, in the forest and in the sand of the Circus. Answer questions to beat them, and catch them with amphorae!","When your team is tired, come to me or drink from the fountain at the baths."],
+ mother2:["Good to see you. Have a rest, your team is fit again!","You have {n} of 4 laurel wreaths. When you have them all, go to Priestess Minerva at the Capitol."],
+ gaius:["I live right at the top, on the third floor, “between heaven and earth”.","The upper floors are made of wood. I'm afraid of fire and of the house collapsing.","Water is only available downstairs. And for the toilet I have to walk to the public latrine."],
+ faust:["I am a shepherd. Do you know the legend?","An evil uncle abandoned the twins Romulus and Remus on the Tiber. A she-wolf saved them and a shepherd raised them.","Later they defeated their uncle and founded the city of Rome in 753 BC.","Science says: farmers already lived on these hills around 1000 BC. Around 750 BC the villages grew together into a city."],
+ full:"Salve! Your amphorae are full.",livia_got:"Need amphorae? Here, I'll fill you up to 5.",livia:["The Forum Romanum is not a street but a large square: market, meeting place and festival ground.","Over there is the Curia, where the Senate meets."],
+ felix_got:"I trade with the Germanic peoples. Here, take some amphorae, now you have 5.",felix:["Romans like to buy amber, honey, wax, furs and blond hair for wigs.","The Germanic peoples want wine, spices, olive oil, jewellery and glass vessels."],
+ wache:["Halt! This is the Limes, the border to Germania.","Romans and Germanic peoples may trade goods at this gate. Watch out for wild Numina in the forest!"],
+ kind:["I'm Julia and I started school this year. You start at seven!","I like playing with my clay doll. My brother plays with dice made of bone.","At twelve I have to leave school and learn cooking and sewing. My brother may go on learning Greek and public speaking."],
+ locked:["I am Minerva, priestess on the Capitol. You have {n} of 4 laurel wreaths.","Come back when you have all four. Then I will test your knowledge of every topic."],
+ finaldone:"You have already passed the Imperial Exam. Would you like to practise it again?",again:"You have already beaten me. Want to practise again? Let's go!",
+ intro:["Welcome to Rome! You live with your mother in an insula, a big apartment block.","Your first animal is {sp}. Talk to your mother, she is standing right in front of you (space bar or A)."]},
+ru:{mother1:["Salve, дитя моё! Сегодня большой день.","Четыре мастера Рима проверят твои знания: центурион Руф у крепости, зодчий Вит на форуме, матрона Корнелия у домуса и ланиста Брут у Колизея.","Каждый даст тебе лавровый венок. С четырьмя венками ты сможешь пройти Императорское испытание на Капитолии.","В высокой траве, в лесу и на песке цирка живут дикие Нумины. Отвечай на вопросы, чтобы победить их, и лови их амфорами!","Если команда устала, приходи ко мне или попей воды из фонтана у терм."],
+ mother2:["Рада тебя видеть. Отдохни, твоя команда снова здорова!","У тебя {n} из 4 венков. Когда соберёшь все, иди к жрице Минерве на Капитолий."],
+ gaius:["Я живу на самом верху, на третьем этаже, «между небом и землёй».","Верхние этажи деревянные. Я боюсь пожара и того, что дом рухнет.","Вода есть только внизу. А в туалет мне приходится ходить в общественную латрину."],
+ faust:["Я пастух. Ты знаешь легенду?","Злой дядя бросил близнецов Ромула и Рема в Тибр. Волчица спасла их, а пастух вырастил.","Позже они победили дядю и в 753 году до н. э. основали Рим.","Учёные говорят: уже около 1000 года до н. э. на этих холмах жили крестьяне. Около 750 года до н. э. поселения слились в город."],
+ full:"Salve! Твои амфоры полны.",livia_got:"Нужны амфоры? Вот, теперь у тебя снова 5.",livia:["Римский форум — не улица, а большая площадь: рынок, место собраний и праздников.","Вон там курия, где собирается сенат."],
+ felix_got:"Я торгую с германцами. Возьми амфоры, теперь у тебя 5.",felix:["Римляне охотно покупают янтарь, мёд, воск, меха и светлые волосы для париков.","Германцы хотят вино, пряности, оливковое масло, украшения и стеклянную посуду."],
+ wache:["Стой! Здесь лимес — граница с Германией.","У этих ворот римляне и германцы могут обмениваться товарами. Берегись диких Нумин в лесу!"],
+ kind:["Я Юлия, в этом году пошла в школу. В школу идут в семь лет!","Я люблю играть с глиняной куклой. Мой брат играет кубиками из кости.","В двенадцать лет мне придётся уйти из школы и учиться готовить и шить. А брат дальше будет учить греческий и риторику."],
+ locked:["Я Минерва, жрица Капитолия. У тебя {n} из 4 лавровых венков.","Возвращайся, когда соберёшь все четыре. Тогда я проверю твои знания по всем темам."],
+ finaldone:"Ты уже прошёл Императорское испытание. Хочешь потренироваться ещё раз?",again:"Ты меня уже победил. Хочешь потренироваться ещё? Вперёд!",
+ intro:["Добро пожаловать в Рим! Ты живёшь с мамой в инсуле — большом жилом доме.","Твой первый зверь — {sp}. Поговори с мамой, она стоит прямо перед тобой (пробел или A)."]},
+ar:{mother1:["Salve يا صغيري! اليوم يوم عظيم.","أربعة معلّمين في روما سيختبرون معرفتك: قائد المئة روفوس عند الحصن، والبنّاء فيتوس في الفوروم، والسيدة كورنيليا عند الدوموس، ومدرّب المجالدين بروتوس عند الكولوسيوم.","كل واحد منهم يعطيك إكليل غار. ومع الأكاليل الأربعة يمكنك دخول الاختبار الإمبراطوري على الكابيتول.","في العشب الطويل وفي الغابة وفي رمال السيرك تعيش كائنات «نومينا» برّية. أجب عن الأسئلة لتهزمها، وأمسكها بالجرار!","إذا تعب فريقك فتعالَ إليّ أو اشرب من نافورة الحمّامات."],
+ mother2:["سعيدة برؤيتك. استرِح، ففريقك صار بصحة جيدة من جديد!","معك {n} من 4 أكاليل غار. عندما تجمعها كلها اذهب إلى الكاهنة مينيرفا على الكابيتول."],
+ gaius:["أسكن في الأعلى تماماً، في الطابق الثالث، «بين السماء والأرض».","الطوابق العليا من الخشب، وأخاف من الحريق ومن انهيار البيت.","الماء موجود في الأسفل فقط، ولقضاء الحاجة عليّ أن أمشي إلى المرحاض العام."],
+ faust:["أنا راعٍ. هل تعرف الأسطورة؟","ترك عمٌّ شرير التوأمين رومولوس وريموس في نهر التيبر، فأنقذتهما ذئبة وربّاهما راعٍ.","فيما بعد هزما عمّهما وأسّسا مدينة روما سنة 753 قبل الميلاد.","ويقول العلماء: عاش المزارعون على هذه التلال منذ حوالي 1000 قبل الميلاد، وحوالي 750 قبل الميلاد اتّحدت القرى لتصبح مدينة."],
+ full:"Salve! جرارك ممتلئة.",livia_got:"تحتاج جراراً؟ تفضّل، صار معك 5.",livia:["الفوروم الروماني ليس شارعاً، بل ساحة كبيرة: سوق ومكان اجتماعات واحتفالات.","هناك الكوريا، حيث يجتمع مجلس الشيوخ."],
+ felix_got:"أنا أتاجر مع الجرمان. خذ بعض الجرار، صار معك 5.",felix:["يحبّ الرومان شراء الكهرمان والعسل والشمع والفراء والشعر الأشقر للشعر المستعار.","ويريد الجرمان النبيذ والتوابل وزيت الزيتون والحُليّ والأواني الزجاجية."],
+ wache:["قف! هنا الليمس، الحدود مع بلاد الجرمان.","عند هذه البوابة يمكن للرومان والجرمان تبادل البضائع. انتبه للنومينا البرّية في الغابة!"],
+ kind:["أنا يوليا، بدأت المدرسة هذه السنة. نبدأ في السابعة!","أحبّ اللعب بدميتي المصنوعة من الطين، وأخي يلعب بنرد من العظم.","في الثانية عشرة عليّ أن أترك المدرسة وأتعلّم الطبخ والخياطة، أما أخي فيستطيع أن يتابع تعلّم اليونانية وفنّ الخطابة."],
+ locked:["أنا مينيرفا، كاهنة الكابيتول. معك {n} من 4 أكاليل غار.","عُد عندما تجمعها كلها، وعندها سأختبر معرفتك في كل المواضيع."],
+ finaldone:"لقد نجحت في الاختبار الإمبراطوري من قبل. هل تريد أن تتدرّب عليه مرة أخرى؟",again:"لقد هزمتني من قبل. تريد أن تتدرّب مرة أخرى؟ هيا بنا!",
+ intro:["أهلاً بك في روما! تعيش مع أمك في إنسولا، وهي مبنى سكني كبير.","حيوانك الأول هو {sp}. تحدّث إلى أمك، إنها تقف أمامك مباشرة (زر المسافة أو A)."]}};
+const TK=k=>GX(TALK[L][k]);
+
+const MTEXT={
+de:{legion:{b:"Lorbeer der Legion",hi:["Ave! Ich bin Zenturio Rufus.","Ein Legionär muss kräftig sein und viel wissen. Zeig mir, was du über die Legion weißt!"],win:["Bei Mars! Du kennst dich aus wie ein echter Legionär.","Nimm den Lorbeer der Legion!"]},
+ bauwerke:{b:"Lorbeer der Baumeister",hi:["Salve! Ich bin Baumeister Vitus. Ich habe am Forum mitgebaut.","Weißt du, was Thermen, Aquädukte und der Circus Maximus sind? Beweise es!"],win:["Hervorragend! Aus dir wird eine große Baumeisterin oder ein großer Baumeister.","Hier ist der Lorbeer der Baumeister."]},
+ familie:{b:"Lorbeer der Familia",hi:["Willkommen vor meiner Domus. Ich bin Matrona Cornelia, die mater familias dieses Hauses.","Wer in Rom lebt, muss wissen, wie Familie und Wohnen funktionieren. Fangen wir an!"],win:["Sehr gut! Du weißt, wie die familia aufgebaut ist und wie man in Rom wohnt.","Nimm den Lorbeer der Familia."]},
+ spiele:{b:"Lorbeer der Arena",hi:["Ich bin Lanista Brutus, ich bilde Gladiatoren aus.","Die Menge will Spannung! Zeig, was du über Spiele, Gladiatoren und Wagenrennen weißt!"],win:["Das Publikum jubelt! Du hast gewonnen.","Der Lorbeer der Arena gehört dir."]},
+ final:{b:"Kaiserlicher Lorbeer",hi:["Ich bin Minerva, Priesterin auf dem Kapitol.","Du hast alle vier Lorbeeren. Jetzt kommt die Kaiserliche Prüfung mit Fragen zu allen Themen.","Viel Erfolg!"],win:["Prüfung bestanden! Du kennst dich im alten Rom richtig gut aus.","Nimm den Kaiserlichen Lorbeer!"]}},
+en:{legion:{b:"Laurel of the Legion",hi:["Ave! I am Centurion Rufus.","A legionary must be strong and know a lot. Show me what you know about the legion!"],win:["By Mars! You know your stuff like a real legionary.","Take the Laurel of the Legion!"]},
+ bauwerke:{b:"Builders' Laurel",hi:["Salve! I am master builder Vitus. I helped build the Forum.","Do you know what baths, aqueducts and the Circus Maximus are? Prove it!"],win:["Excellent! You will become a great builder.","Here is the Builders' Laurel."]},
+ familie:{b:"Laurel of the Familia",hi:["Welcome to my domus. I am Matron Cornelia, the mater familias of this house.","Anyone living in Rome must know how family and housing work. Let's begin!"],win:["Very good! You know how the familia works and how people live in Rome.","Take the Laurel of the Familia."]},
+ spiele:{b:"Laurel of the Arena",hi:["I am Lanista Brutus, I train gladiators.","The crowd wants excitement! Show what you know about games, gladiators and chariot races!"],win:["The crowd cheers! You have won.","The Laurel of the Arena is yours."]},
+ final:{b:"Imperial Laurel",hi:["I am Minerva, priestess on the Capitol.","You have all four laurels. Now comes the Imperial Exam with questions on every topic.","Good luck!"],win:["Exam passed! You really know your way around ancient Rome.","Take the Imperial Laurel!"]}},
+ru:{legion:{b:"Лавр легиона",hi:["Аве! Я центурион Руф.","Легионер должен быть сильным и много знать. Покажи, что ты знаешь о легионе!"],win:["Клянусь Марсом! Ты разбираешься как настоящий легионер.","Возьми Лавр легиона!"]},
+ bauwerke:{b:"Лавр зодчих",hi:["Salve! Я зодчий Вит. Я помогал строить форум.","Знаешь ли ты, что такое термы, акведуки и Большой цирк? Докажи!"],win:["Превосходно! Из тебя выйдет великий зодчий.","Вот Лавр зодчих."]},
+ familie:{b:"Лавр семьи",hi:["Добро пожаловать к моему домусу. Я матрона Корнелия, mater familias этого дома.","Кто живёт в Риме, должен знать, как устроены семья и жильё. Начнём!"],win:["Очень хорошо! Ты знаешь, как устроена семья и как живут в Риме.","Возьми Лавр семьи."]},
+ spiele:{b:"Лавр арены",hi:["Я ланиста Брут, я обучаю гладиаторов.","Толпа хочет зрелищ! Покажи, что ты знаешь об играх, гладиаторах и гонках колесниц!"],win:["Публика ликует! Ты победил.","Лавр арены твой."]},
+ final:{b:"Императорский лавр",hi:["Я Минерва, жрица Капитолия.","У тебя все четыре венка. Теперь Императорское испытание с вопросами по всем темам.","Удачи!"],win:["Испытание пройдено! Ты отлично знаешь Древний Рим.","Возьми Императорский лавр!"]}},
+ar:{legion:{b:"إكليل غار الفيلق",hi:["Ave! أنا قائد المئة روفوس.","يجب أن يكون الجندي قوياً ويعرف الكثير. أرِني ماذا تعرف عن الفيلق!"],win:["بحقّ مارس! أنت تعرف كجندي حقيقي.","خذ إكليل غار الفيلق!"]},
+ bauwerke:{b:"إكليل غار البنّائين",hi:["Salve! أنا البنّاء فيتوس، وشاركت في بناء الفوروم.","هل تعرف ما هي الحمّامات وقنوات المياه والسيرك الأكبر؟ أثبِت ذلك!"],win:["ممتاز! ستصبح بنّاءً عظيماً.","تفضّل إكليل غار البنّائين."]},
+ familie:{b:"إكليل غار العائلة",hi:["أهلاً بك عند الدوموس الخاص بي. أنا السيدة كورنيليا، ربّة هذا البيت.","من يعيش في روما يجب أن يعرف كيف تعمل العائلة والسكن. لنبدأ!"],win:["أحسنت! تعرف كيف تتكوّن العائلة وكيف يسكن الناس في روما.","خذ إكليل غار العائلة."]},
+ spiele:{b:"إكليل غار الحلبة",hi:["أنا بروتوس، مدرّب المجالدين.","الجمهور يريد الإثارة! أرِني ماذا تعرف عن الألعاب والمجالدين وسباقات العربات!"],win:["الجمهور يهتف! لقد فزت.","إكليل غار الحلبة لك."]},
+ final:{b:"الإكليل الإمبراطوري",hi:["أنا مينيرفا، كاهنة الكابيتول.","معك أكاليل الغار الأربعة. الآن يبدأ الاختبار الإمبراطوري بأسئلة في كل المواضيع.","بالتوفيق!"],win:["نجحت في الاختبار! أنت تعرف روما القديمة جيداً.","خذ الإكليل الإمبراطوري!"]}}};
+const MT=id=>{const o=MTEXT[L][id];return{b:G(o.b),hi:o.hi.map(G),win:o.win.map(G)};};
+
+/* =====================================================================
+   KARTE
+   ===================================================================== */
+const TS=32,VW=15,VH=11,MW=44,MH=32;
+const M=Array.from({length:MH},()=>Array(MW).fill("."));
+const LABELS=[];
+function R(x,y,w,h,t){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(j>=0&&j<MH&&i>=0&&i<MW)M[j][i]=t;}
+function bld(x,y,w,h,key,dx){R(x,y,w,h-1,"R");R(x,y+h-1,w,1,"B");M[y+h-1][dx]="D";LABELS.push({x:x+w/2,y:y,k:key});}
+R(0,0,MW,7,"T");R(2,1,10,5,"g");R(25,1,14,5,"g");R(14,2,5,3,"g");R(20,0,4,7,":");
+R(0,7,MW,1,"W");M[7][21]=M[7][22]="|";[8,16,28,36].forEach(x=>M[7][x]="Q");
+R(21,8,2,24,":");
+R(5,8,2,24,"~");R(0,8,5,24,"h");R(7,19,34,2,":");R(5,19,2,2,"=");
+bld(8,9,6,4,"kastell",10);R(14,9,5,5,"h");
+bld(25,9,6,4,"kapitol",27);
+R(32,9,8,4,"h");
+R(15,14,13,4,":");[[15,14],[17,14],[25,14],[27,14]].forEach(([x,y])=>M[y][x]="C");LABELS.push({x:21.5,y:14,k:"forum"});
+bld(8,14,5,4,"domus",10);
+R(31,13,8,5,"K");M[17][34]=M[17][35]="E";LABELS.push({x:35,y:13,k:"kolosseum"});
+bld(24,22,6,4,"thermen",26);M[26][28]="F";
+R(8,24,12,6,"s");R(10,26,8,1,"b");LABELS.push({x:14,y:24,k:"circus"});
+bld(32,23,4,5,"insula",33);bld(37,23,4,5,"insula",38);
+R(24,28,7,4,"h");
+R(42,8,1,20,"A");
+M[9][1]="G";M[23][20]="S";M[15][41]="S";M[12][19]="S";
+[[19,9],[19,10],[24,10],[30,21],[23,27],[13,21],[13,22],[7,22],[7,27],[20,29],[3,7],[31,10],[41,30],[43,30],[16,21],[36,21],[23,18],[13,13]].forEach(([x,y])=>{if(M[y][x]===".")M[y][x]="T";});
+LABELS.push({x:6,y:12,k:"tiber"},{x:12.5,y:7,k:"limes"},{x:31.5,y:1,k:"germ"},{x:2.5,y:15,k:"latium"});
+const WALK=new Set([".","h","g",":","=","|","s"]);
+const ENC=new Set(["h","g","s"]);
+const DOORS={"10,12":"d_kastell","27,12":"d_kapitol","10,17":"d_domus","26,25":"d_thermen","33,27":"d_ins1","38,27":"d_ins2"};
+const SIGNS={"20,23":"s_circus","41,15":"s_aqua","19,12":"s_way"};
+const TILEINFO=new Set(["W","Q","A","b","K","G","E"]);
+
+const ZONES={
+ latium:{sp:["lupino","gansgard","quadrigo"],t:["sage","familie"],lv:[3,5],bg:["#9cc9e6","#dff0f7","#9bbf62","#76a04b"]},
+ germ:{sp:["sucinix","aquilinus","amphorix"],t:["handel","legion"],lv:[6,8],bg:["#7fa9b8","#c9dfd8","#4f7f45","#3c6636"]},
+ kast:{sp:["testudix","aquilinus","lupino"],t:["legion"],lv:[4,6],bg:["#9cc9e6","#e3f1f6","#8db35f","#6f9a4d"]},
+ bau:{sp:["aquarill","tesserix","gansgard"],t:["bauwerke"],lv:[4,7],bg:["#8fc3e8","#d6ecf5","#a2b866","#7f9a49"]},
+ circ:{sp:["quadrigo","leontus"],t:["spiele"],lv:[5,7],bg:["#f2c58a","#f7e3bf","#e4cf94","#d1b673"]},
+ ins:{sp:["lucernix","vaporella","amphorix"],t:["wohnen","familie"],lv:[3,5],bg:["#b6c6e6","#ece6f2","#9bbf62","#7aa24f"]}
+};
+function zoneAt(x,y){const t=M[y][x];if(y<7)return"germ";if(x<5)return"latium";if(t==="s")return"circ";if(x>=14&&x<=18&&y<=13)return"kast";if(x>=32&&y<=12)return"bau";return"ins";}
+
+const NPCS=[
+ {id:"mutter",x:34,y:28,tu:"#5d7bb5",hat:"veil"},
+ {id:"gaius",x:31,y:26,tu:"#8c6a3f"},
+ {id:"faust",x:2,y:11,tu:"#6b5a3a"},
+ {id:"livia",x:26,y:16,tu:"#9b4f8f",hat:"veil"},
+ {id:"felix",x:20,y:4,tu:"#3f7a6b"},
+ {id:"wache",x:23,y:8,tu:"#b8322a",hat:"helm"},
+ {id:"kind",x:12,y:25,tu:"#d27c9a"},
+ {id:"legion",x:11,y:13,tu:"#b8322a",hat:"crest",master:1},
+ {id:"bauwerke",x:16,y:16,tu:"#c9a227",master:1},
+ {id:"familie",x:11,y:18,tu:"#7a3e6e",hat:"veil",master:1},
+ {id:"spiele",x:36,y:18,tu:"#4a4458",hat:"helm",master:1},
+ {id:"final",x:28,y:13,tu:"#f4f1e8",hat:"laurel",master:1}
+];
+const MASTERS={
+ legion:{t:["legion"],team:[["testudix",6],["aquilinus",7]]},
+ bauwerke:{t:["bauwerke"],team:[["tesserix",7],["aquarill",7]]},
+ familie:{t:["familie","wohnen"],team:[["lucernix",7],["vaporella",8]]},
+ spiele:{t:["spiele"],team:[["quadrigo",8],["leontus",9]]},
+ final:{core:true,team:[["monumentus",12]]}
+};
+const BADGE_IDS=["legion","bauwerke","familie","spiele"];
+
+/* =====================================================================
+   ZUSTAND & SPEICHERN
+   ===================================================================== */
+const KEY="numina-romae-v2";
+let S=null;
+function fresh(starter){return{x:34,y:29,dir:"up",team:[mk(starter,5)],caught:{[starter]:1},seen:{[starter]:1},badges:{},amph:5,qs:{},recent:[],steps:0,done:false,talked:{}};}
+function mk(sp,lvl){return{sp,lvl,xp:0,hp:maxHp(lvl)};}
+function maxHp(l){return 18+l*4;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");return d&&d.team?d:null;}catch(e){return null;}}
+
+/* =====================================================================
+   AUDIO (eigene Melodien)
+   ===================================================================== */
+let AC=null,musicOn=false,curTrack="map",seqTimer=null;
+const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function midi(n){if(n==="R")return null;const m=n.match(/^([A-G])(#?)(\d)$/);return 12*(+m[3]+1)+NOTE[m[1]]+(m[2]?1:0);}
+function parse(s){return s.replace(/\|/g," ").trim().split(/\s+/).map(t=>{const[a,b]=t.split(":");return[midi(a),parseFloat(b)];});}
+const TRACKS={
+ map:{bpm:104,v:[{n:parse("D4:1 A4:1 G4:.5 F4:.5 E4:1 | F4:.5 G4:.5 A4:1 C5:1 A4:1 | G4:1 F4:.5 E4:.5 D4:1 C4:1 | D4:3 R:1 | A4:1 C5:.5 D5:.5 E5:1 D5:1 | C5:.5 A4:.5 G4:1 A4:2 | F4:1 G4:.5 A4:.5 G4:1 E4:1 | D4:3 R:1"),w:"triangle",g:.09},
+  {n:parse("D3:2 A2:2 | F3:2 C3:2 | G2:2 A2:2 | D3:4 | A2:2 C3:2 | F3:2 A2:2 | G2:2 C3:2 | D3:4"),w:"sine",g:.08}]},
+ battle:{bpm:152,v:[{n:parse("A4:.5 A4:.5 C5:.5 A4:.5 E5:.5 A4:.5 D5:.5 C5:.5 | B4:.5 G4:.5 B4:.5 D5:.5 E5:1 R:1 | A4:.5 A4:.5 C5:.5 A4:.5 F5:.5 E5:.5 D5:.5 C5:.5 | B4:.5 C5:.5 B4:.5 G#4:.5 A4:2"),w:"square",g:.035},
+  {n:parse("A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 A2:.5 A3:.5 | G2:.5 G3:.5 G2:.5 G3:.5 E2:.5 E3:.5 E2:.5 E3:.5 | F2:.5 F3:.5 F2:.5 F3:.5 F2:.5 F3:.5 F2:.5 F3:.5 | E2:.5 E3:.5 E2:.5 E3:.5 A2:.5 A3:.5 A2:.5 A3:.5"),w:"triangle",g:.08}]}
+};
+function tone(m,t,d,w,g){if(m==null)return;const o=AC.createOscillator(),a=AC.createGain();o.type=w;o.frequency.value=440*Math.pow(2,(m-69)/12);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.02);a.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.08,d*.95));o.connect(a).connect(AC.destination);o.start(t);o.stop(t+d+.05);}
+function playTrack(name){curTrack=name;if(seqTimer){clearInterval(seqTimer);seqTimer=null;}if(!musicOn||!AC)return;const tr=TRACKS[name],beat=60/tr.bpm;const st=tr.v.map(()=>({i:0,t:AC.currentTime+.1}));
+ seqTimer=setInterval(()=>{tr.v.forEach((v,k)=>{const s=st[k];while(s.t<AC.currentTime+.25){const[n,b]=v.n[s.i];tone(n,s.t,b*beat,v.w,v.g);s.t+=b*beat;s.i=(s.i+1)%v.n.length;}});},60);}
+function sfx(kind){if(!musicOn||!AC)return;const t=AC.currentTime;const seq={ok:[72,76,79,84],no:[60,55,50],catch:[67,72,76,79,84,88],lvl:[64,67,72,76,79],hit:[50]}[kind]||[];seq.forEach((m,i)=>tone(m,t+i*.08,.14,kind==="no"?"sawtooth":"square",.05));}
+function toggleMusic(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();}catch(e){return;}musicOn=!musicOn;staticTexts();if(musicOn)playTrack(curTrack);else if(seqTimer){clearInterval(seqTimer);seqTimer=null;}}
+
+/* =====================================================================
+   FRAGEN-AUSWAHL (wiederholt Fehler öfter)
+   ===================================================================== */
+function pickQ(filter){let pool=Q.filter(filter);const fr=pool.filter(x=>!S.recent.includes(x.id));if(fr.length>=3)pool=fr;
+ const w=pool.map(x=>{const s=S.qs[x.id]||[0,0];return Math.max(.3,1+2*s[1]-.4*Math.min(s[0],2)-(s[0]>s[1]?.3:0));});
+ let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i];}return pool[pool.length-1];}
+function noteQ(qq,ok){const s=S.qs[qq.id]||(S.qs[qq.id]=[0,0]);s[ok?0:1]++;S.recent.push(qq.id);if(S.recent.length>12)S.recent.shift();}
+/* Position der richtigen Antwort: zufällig, aber nie zweimal hintereinander an derselben Stelle */
+let lastPos=[];
+function randInt(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}catch(e){return Math.floor(Math.random()*n);}}
+function shuffled(arr){const o=arr.slice();for(let i=o.length-1;i>0;i--){const j=randInt(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;}
+function placeCorrect(n){const free=[...Array(n).keys()].filter(i=>!lastPos.includes(i));const pos=free.length?free[randInt(free.length)]:randInt(n);lastPos.push(pos);if(lastPos.length>2)lastPos.shift();return pos;}
+
+/* =====================================================================
+   KARTEN-ENGINE
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d");ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
+let mode="title",held=null,moving=null,lastEnc=0,dlgQueue=null;
+const P={rx:34,ry:29};
+function hsh(x,y){let h=(x*374761393+y*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return h;}
+function npcAt(x,y){return NPCS.find(n=>n.x===x&&n.y===y);}
+function canWalk(x,y){return x>=0&&y>=0&&x<MW&&y<MH&&WALK.has(M[y][x])&&!npcAt(x,y);}
+function rect(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function grass(px,py,i,j){rect("#6f9a4d",px,py,TS,TS);const h=hsh(i,j);ctx.fillStyle="#62893f";ctx.fillRect(px+(h%26),py+((h>>5)%26),3,2);ctx.fillRect(px+((h>>9)%26),py+((h>>13)%26),2,3);
+ if(h%19===0){[["#f2d14b",6,8],["#e98aa6",20,18],["#fff",14,24]].forEach(([c,a,b])=>{ctx.fillStyle=c;ctx.fillRect(px+a,py+b,3,3);});}}
+function drawTile(t,i,j,px,py,time){
+ switch(t){
+ case".":grass(px,py,i,j);break;
+ case"h":{rect("#5f8c3e",px,py,TS,TS);ctx.strokeStyle="#3f6a2a";ctx.lineWidth=2;for(let k=0;k<4;k++){const a=px+4+k*7+(hsh(i,j)>>k)%3;ctx.beginPath();ctx.moveTo(a,py+28);ctx.lineTo(a-2,py+14+(k%2)*4);ctx.moveTo(a+2,py+28);ctx.lineTo(a+4,py+16);ctx.stroke();}break;}
+ case"g":{rect("#3f6b39",px,py,TS,TS);ctx.strokeStyle="#2c5229";ctx.lineWidth=2;for(let k=0;k<3;k++){const a=px+6+k*9;ctx.beginPath();ctx.moveTo(a,py+28);ctx.quadraticCurveTo(a-6,py+14,a+2,py+8);ctx.stroke();}break;}
+ case"T":grass(px,py,i,j);if(j<7)rect("#3f6b39",px,py,TS,TS);rect("#6b4a2b",px+13,py+20,6,10);ctx.fillStyle=j<7?"#244a2a":"#2f5d34";ctx.beginPath();ctx.arc(px+16,py+14,12,0,7);ctx.fill();ctx.fillStyle=j<7?"#2f5d34":"#3d7442";ctx.beginPath();ctx.arc(px+12,py+11,6,0,7);ctx.fill();break;
+ case":":{rect("#cdbf9f",px,py,TS,TS);ctx.strokeStyle="#b3a47f";ctx.lineWidth=1;const o=(j%2)*8;for(let r=0;r<2;r++){ctx.strokeRect(px+.5-o,py+.5+r*16,16,16);ctx.strokeRect(px+16.5-o,py+.5+r*16,16,16);}break;}
+ case"~":{rect("#3f78a8",px,py,TS,TS);ctx.strokeStyle="#7fb3da";ctx.lineWidth=2;const s=(time/300+i)%8;ctx.beginPath();ctx.moveTo(px+2+s,py+10);ctx.lineTo(px+8+s,py+7);ctx.moveTo(px+12-s/2,py+22);ctx.lineTo(px+18-s/2,py+19);ctx.stroke();break;}
+ case"=":rect("#3f78a8",px,py,TS,TS);ctx.fillStyle="#b9ad92";[[4,4],[18,8],[8,18],[20,22]].forEach(([a,b])=>{ctx.beginPath();ctx.ellipse(px+a+4,py+b+3,7,5,0,0,7);ctx.fill();});break;
+ case"W":rect("#3f6b39",px,py,TS,TS);for(let k=0;k<4;k++){rect("#7a5232",px+k*8+1,py+4,6,26);ctx.fillStyle="#7a5232";ctx.beginPath();ctx.moveTo(px+k*8+1,py+4);ctx.lineTo(px+k*8+4,py);ctx.lineTo(px+k*8+7,py+4);ctx.fill();}rect("#5c3b22",px,py+14,TS,3);break;
+ case"|":rect("#cdbf9f",px,py,TS,TS);rect("#7a5232",px,py,5,TS);rect("#7a5232",px+27,py,5,TS);break;
+ case"Q":rect("#3f6b39",px,py,TS,TS);rect("#9a8f80",px+3,py-10,26,40);rect("#7e7365",px+3,py-10,26,5);rect("#2b2137",px+12,py+4,8,10);break;
+ case"R":rect("#b4553a",px,py,TS,TS);ctx.fillStyle="#9b4430";for(let k=0;k<4;k++)ctx.fillRect(px,py+k*8+6,TS,2);ctx.fillStyle="#c86a4d";for(let k=0;k<4;k++)ctx.fillRect(px+((k%2)*8),py+k*8,4,6);break;
+ case"B":rect("#e9dcc0",px,py,TS,TS);rect("#cdbd98",px,py+28,TS,4);rect("#3a2f3f",px+11,py+8,10,10);break;
+ case"D":rect("#e9dcc0",px,py,TS,TS);ctx.fillStyle="#6b4a2b";ctx.beginPath();ctx.moveTo(px+8,py+32);ctx.lineTo(px+8,py+12);ctx.arc(px+16,py+12,8,Math.PI,0);ctx.lineTo(px+24,py+32);ctx.fill();break;
+ case"C":rect("#cdbf9f",px,py,TS,TS);rect("#f4eee0",px+10,py-8,12,36);rect("#d8ccb0",px+7,py-10,18,5);rect("#d8ccb0",px+7,py+26,18,5);ctx.fillStyle="#d8ccb0";ctx.fillRect(px+13,py-4,2,28);ctx.fillRect(px+18,py-4,2,28);break;
+ case"K":rect("#d8c49a",px,py,TS,TS);rect("#bda877",px,py+15,TS,2);ctx.fillStyle="#4a3b2e";ctx.beginPath();ctx.arc(px+16,py+10,5,Math.PI,0);ctx.rect(px+11,py+10,10,4);ctx.fill();ctx.beginPath();ctx.arc(px+16,py+26,5,Math.PI,0);ctx.rect(px+11,py+26,10,6);ctx.fill();break;
+ case"E":rect("#d8c49a",px,py,TS,TS);ctx.fillStyle="#2b2137";ctx.beginPath();ctx.arc(px+16,py+14,12,Math.PI,0);ctx.rect(px+4,py+14,24,18);ctx.fill();break;
+ case"s":{rect("#e4cf94",px,py,TS,TS);ctx.fillStyle="#cfb777";const h=hsh(i,j);ctx.fillRect(px+h%28,py+(h>>4)%28,2,2);ctx.fillRect(px+(h>>8)%28,py+(h>>12)%28,2,2);break;}
+ case"b":rect("#e4cf94",px,py,TS,TS);rect("#a89c86",px,py+8,TS,16);if(i===13){rect("#d8ccb0",px+12,py-14,8,30);ctx.fillStyle="#d8ccb0";ctx.beginPath();ctx.moveTo(px+12,py-14);ctx.lineTo(px+16,py-20);ctx.lineTo(px+20,py-14);ctx.fill();}break;
+ case"F":rect("#cdbf9f",px,py,TS,TS);ctx.fillStyle="#d8ccb0";ctx.beginPath();ctx.arc(px+16,py+16,14,0,7);ctx.fill();ctx.fillStyle="#5fb3e0";ctx.beginPath();ctx.arc(px+16,py+16,10,0,7);ctx.fill();ctx.fillStyle="#cfeefc";ctx.fillRect(px+15,py+4+((time/150)|0)%4,2,8);break;
+ case"A":grass(px,py,i,j);rect("#c9b48a",px+2,py,28,TS);ctx.fillStyle="#6f9a4d";ctx.beginPath();ctx.arc(px+16,py+32,9,Math.PI,0);ctx.fill();rect("#5fb3e0",px+2,py,28,3);break;
+ case"G":rect("#5f8c3e",px,py,TS,TS);ctx.fillStyle="#7d7a78";ctx.beginPath();ctx.arc(px+16,py+20,16,Math.PI,0);ctx.rect(px,py+20,TS,12);ctx.fill();ctx.fillStyle="#2b2137";ctx.beginPath();ctx.arc(px+16,py+24,8,Math.PI,0);ctx.rect(px+8,py+24,16,8);ctx.fill();break;
+ case"S":grass(px,py,i,j);rect("#6b4a2b",px+14,py+14,4,16);rect("#b98a5a",px+4,py+4,24,14);rect("#8e6239",px+7,py+8,18,2);rect("#8e6239",px+7,py+12,14,2);break;
+ default:grass(px,py,i,j);}
+}
+function drawPerson(px,py,tu,hat,dir,isP){
+ rect("rgba(0,0,0,.2)",px+8,py+27,16,4);
+ rect(tu,px+9,py+14,14,13);rect(isP?"#e3b04b":"#2b2137",px+9,py+20,14,2);
+ rect("#f0c9a0",px+10,py+3,12,11);
+ if(hat==="veil"){rect(tu,px+8,py+1,16,6);rect(tu,px+8,py+1,3,14);rect(tu,px+21,py+1,3,14);}
+ else if(hat==="helm"||hat==="crest"){rect("#a7a9b3",px+9,py+1,14,6);if(hat==="crest")rect("#c0392b",px+11,py-4,10,5);}
+ else if(hat==="laurel"){rect("#5d4a3a",px+10,py+2,12,3);rect("#e3b04b",px+9,py+3,14,2);}
+ else rect(isP?"#5a3a22":"#4a3626",px+10,py+2,12,4);
+ ctx.fillStyle="#2b2137";
+ if(dir==="left")ctx.fillRect(px+12,py+8,2,2);else if(dir==="right")ctx.fillRect(px+18,py+8,2,2);else if(dir!=="up"){ctx.fillRect(px+13,py+8,2,2);ctx.fillRect(px+18,py+8,2,2);}
+ rect("#8a6a4a",px+11,py+27,4,3);rect("#8a6a4a",px+17,py+27,4,3);
+}
+function labelFont(){return L==="ar"?"700 11px 'Noto Sans Arabic', Tahoma, sans-serif":L==="ru"?"700 10px Nunito, Georgia, sans-serif":"700 10px Cinzel, Georgia, serif";}
+function render(time){
+ const camX=Math.max(0,Math.min(MW-VW,P.rx-7)),camY=Math.max(0,Math.min(MH-VH,P.ry-5));
+ rect("#000",0,0,VW*TS,VH*TS);
+ const x0=Math.floor(camX),y0=Math.floor(camY);
+ for(let j=y0;j<=y0+VH&&j<MH;j++)for(let i=x0;i<=x0+VW&&i<MW;i++)drawTile(M[j][i],i,j,Math.round((i-camX)*TS),Math.round((j-camY)*TS),time);
+ NPCS.forEach(n=>{if(n.x>=x0-1&&n.x<=x0+VW+1&&n.y>=y0-1&&n.y<=y0+VH+1){const px=Math.round((n.x-camX)*TS),py=Math.round((n.y-camY)*TS);drawPerson(px,py,n.tu,n.hat,"down",false);
+  if(n.master&&!S.badges[n.id]){ctx.fillStyle="#e3b04b";ctx.font="bold 14px Nunito, sans-serif";ctx.fillText("!",px+14,py-4);}}});
+ drawPerson(Math.round((P.rx-camX)*TS),Math.round((P.ry-camY)*TS),"#b8322a",null,S.dir,true);
+ ctx.font=labelFont();ctx.textAlign="center";
+ LABELS.forEach(l=>{const px=(l.x-camX)*TS,py=(l.y-camY)*TS-4;if(px<-90||px>VW*TS+90||py<-20||py>VH*TS+20)return;const txt=LBL.de[l.k];const w=ctx.measureText(txt).width+12;ctx.fillStyle="rgba(43,33,55,.82)";ctx.fillRect(px-w/2,py-11,w,15);ctx.fillStyle="#f4e9cf";ctx.fillText(txt,px,py);});
+ ctx.textAlign="start";
+}
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+function tryMove(d){S.dir=d;const[dx,dy]=DIRS[d];const nx=S.x+dx,ny=S.y+dy;if(!canWalk(nx,ny))return;moving={fx:S.x,fy:S.y,tx:nx,ty:ny,t0:performance.now()};S.x=nx;S.y=ny;}
+function loop(time){
+ if(moving){const k=Math.min(1,(time-moving.t0)/150);P.rx=moving.fx+(moving.tx-moving.fx)*k;P.ry=moving.fy+(moving.ty-moving.fy)*k;if(k>=1){moving=null;P.rx=S.x;P.ry=S.y;afterStep();}}
+ if(!moving&&mode==="map"&&held)tryMove(held);
+ if(S&&(mode==="map"||mode==="dialog"))render(time);
+ requestAnimationFrame(loop);
+}
+function afterStep(){S.steps++;if(S.steps%8===0)save();
+ if(mode!=="map")return;const t=M[S.y][S.x];
+ if(ENC.has(t)&&S.steps-lastEnc>3&&Math.random()<.13){lastEnc=S.steps;held=null;wildBattle(zoneAt(S.x,S.y));}}
+function facing(){const[dx,dy]=DIRS[S.dir];return[S.x+dx,S.y+dy];}
+function interact(){if(mode==="dialog"){advance();return;}if(mode!=="map"||moving)return;const[x,y]=facing();if(x<0||y<0||x>=MW||y>=MH)return;
+ const n=npcAt(x,y);if(n){talk(n);return;}
+ const t=M[y][x],k=x+","+y;
+ if(t==="D"&&DOORS[k])return dialog([PL(DOORS[k])]);
+ if(t==="S"&&SIGNS[k])return dialog([PL(SIGNS[k])],T("sign"));
+ if(t==="F"){healAll();return dialog(PL("fountain"),T("fountain"));}
+ if(TILEINFO.has(t))return dialog([PL(t)]);
+}
+function healAll(){S.team.forEach(m=>m.hp=maxHp(m.lvl));save();}
+function dialog(lines,who="",then){mode="dialog";dlgQueue={lines:lines.slice(),who,then};held=null;showLine();}
+function showLine(){$("dlg").hidden=false;$("dlgWho").textContent=dlgQueue.who||"";$("dlgWho").hidden=!dlgQueue.who;$("dlgTxt").textContent=dlgQueue.lines[0];}
+function advance(){if(!dlgQueue)return;dlgQueue.lines.shift();if(dlgQueue.lines.length){showLine();return;}$("dlg").hidden=true;const th=dlgQueue.then;dlgQueue=null;mode="map";if(th)th();}
+function badgeCount(){return BADGE_IDS.filter(b=>S.badges[b]).length;}
+const fill=arr=>(v=>arr.map(s=>fmt(s,v)));
+function talk(n){
+ const who=npcName(n.id);
+ switch(n.id){
+ case"mutter":healAll();if(S.talked.mutter)return dialog(fill(TK("mother2"))({n:badgeCount()}),who);return dialog(TK("mother1"),who,()=>{S.talked.mutter=1;save();});
+ case"gaius":return dialog(TK("gaius"),who);
+ case"faust":return dialog(TK("faust"),who);
+ case"livia":case"felix":{const got=S.amph<5;S.amph=Math.max(S.amph,5);hud();save();return dialog([got?TK(n.id+"_got"):TK("full")].concat(TK(n.id)),who);}
+ case"wache":return dialog(TK("wache"),who);
+ case"kind":return dialog(TK("kind"),who);
+ }
+ if(n.master){
+  if(n.id==="final"){if(S.badges.final)return dialog([TK("finaldone")],who,()=>masterBattle(n));
+   if(badgeCount()<4)return dialog(fill(TK("locked"))({n:badgeCount()}),who);}
+  else if(S.badges[n.id])return dialog([TK("again")],who,()=>masterBattle(n));
+  return dialog(MT(n.id).hi,who,()=>masterBattle(n));}
+}
+
+/* =====================================================================
+   KAMPF
+   ===================================================================== */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let chooseResolve=null,chooseOpts=[],curView=null;
+const rv=x=>typeof x==="function"?x():x;
+function refreshView(){if(!chooseResolve||!curView)return;$("bmsg").innerHTML=rv(curView.html);const bs=$("bbtns").children;curView.opts.forEach((o,i)=>{if(bs[i])bs[i].innerHTML=(curView.opts.length>1?`<span class="k">${i+1}</span> `:"")+rv(o.label);});}
+function choose(html,opts){curView={html,opts};$("bmsg").innerHTML=rv(html);const box=$("bbtns");box.innerHTML="";chooseOpts=opts;
+ return new Promise(res=>{chooseResolve=res;opts.forEach((o,i)=>{const b=document.createElement("button");b.innerHTML=(opts.length>1?`<span class="k">${i+1}</span> `:"")+rv(o.label);if(o.cls)b.className=o.cls;b.onclick=()=>{if(chooseResolve){const r=chooseResolve;chooseResolve=null;r(i);}};box.appendChild(b);});const f=box.querySelector("button");f&&f.focus({preventScroll:true});});}
+function say(html,ms=1300){$("bmsg").innerHTML=html;$("bbtns").innerHTML="";return wait(ms);}
+function next(html){return choose(html,[{label:()=>T("next"),cls:"prim wide"}]);}
+let B=null;
+function renderB(){const f=B.foes[B.fi],me=S.team[0];
+ $("foeS").innerHTML=svg(f.sp);$("meS").innerHTML=svg(me.sp);
+ const pct=(a,b)=>Math.max(0,Math.round(a/b*100));const cls=p=>p<25?"low":p<55?"mid":"";
+ const fp=pct(f.hp,f.max),mp=pct(me.hp,maxHp(me.lvl));
+ $("foeC").innerHTML=`<span class="side">${T("foe")}</span><b>${nm(f.sp)}</b><span class="lv">${T("lv")} ${f.lvl}</span><div class="hp"><i class="${cls(fp)}" style="width:${fp}%"></i></div>`;
+ $("meC").innerHTML=`<span class="side">${T("mine")}</span><b>${nm(me.sp)}</b><span class="lv">${T("lv")} ${me.lvl}</span><div class="hp"><i class="${cls(mp)}" style="width:${mp}%"></i></div><div class="hpn">${Math.max(0,me.hp)} / ${maxHp(me.lvl)} ${T("hp")}</div><div class="xp"><i style="width:${Math.round(me.xp/(me.lvl*12)*100)}%"></i></div>`;
+ const bg=B.bg,a=$("arena").style;a.setProperty("--sky1",bg[0]);a.setProperty("--sky2",bg[1]);a.setProperty("--grd",bg[2]);a.setProperty("--grd2",bg[3]);}
+function anim(id,c){const el=$(id).firstElementChild;if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);}
+function showBattle(on){$("battle").hidden=!on;$("mapWrap").hidden=on;$("hud").hidden=false;}
+function wildBattle(z){const Z=ZONES[z];const sp=Z.sp[Math.floor(Math.random()*Z.sp.length)];const lvl=Z.lv[0]+Math.floor(Math.random()*(Z.lv[1]-Z.lv[0]+1));
+ S.seen[sp]=1;runBattle({kind:"wild",foes:[{sp,lvl,hp:12+lvl*3,max:12+lvl*3}],t:Z.t,bg:Z.bg});}
+function masterBattle(n){const m=MASTERS[n.id];const foes=m.team.map(([sp,lvl])=>{S.seen[sp]=1;const mx=n.id==="final"?110:Math.round(14+lvl*3.5);return{sp,lvl,hp:mx,max:mx};});
+ runBattle({kind:n.id==="final"?"final":"master",id:n.id,foes,t:m.t,core:m.core,bg:n.id==="final"?["#f2d58a","#fbf0d0","#e9dcc0","#cdbd98"]:n.id==="spiele"?ZONES.circ.bg:["#9cc9e6","#e3f1f6","#cdbf9f","#b3a47f"]});}
+function qFilter(){if(B.core)return x=>x.core;return x=>B.t.includes(x.t);}
+function qText(qq){const v=qq.x[L]||qq.x.de;return[G(v[0]),typeof v[1]==="string"?v[1]:v[1].map(G),G(v[2])];}
+async function askQ(){const qq=pickQ(qFilter());const qo0=qq.x.de[1],tf=typeof qo0==="string";
+ let perm=null,correct;
+ if(tf)correct=qo0==="R"?0:1;
+ else{const w=shuffled([...Array(qo0.length-1).keys()].map(i=>i+1));correct=placeCorrect(qo0.length);perm=w.slice();perm.splice(correct,0,0);}
+ const lab=i=>tf?(i===0?T("tfr"):T("tff")):qText(qq)[1][perm[i]];
+ const n=tf?2:perm.length;
+ const pick=await choose(()=>`<span class="tag">${topic(qq.t)}</span><span class="q">${qText(qq)[0]}</span>`,[...Array(n).keys()].map(i=>({label:()=>lab(i)})));
+ const ok=pick===correct;noteQ(qq,ok);
+ const btns=$("bbtns").children;for(let i=0;i<btns.length;i++){btns[i].disabled=true;if(i===correct)btns[i].classList.add("right");else if(i===pick)btns[i].classList.add("wrong");}
+ sfx(ok?"ok":"no");await wait(650);
+ await next(()=>{const[qs,,qe]=qText(qq);return`<span class="q">${qs}</span><span class="fb ${ok?"ok":"no"}">${ok?T("right"):T("wrong",{a:lab(correct)})}<span class="ex">${qe}</span></span>`;});
+ return ok;}
+async function runBattle(b){B=b;B.fi=0;B.streak=0;mode="battle";held=null;
+ if(S.team[0].hp<=0){const i=S.team.findIndex(m=>m.hp>0);if(i>0)S.team.unshift(S.team.splice(i,1)[0]);}
+ showBattle(true);playTrack("battle");renderB();
+ if(B.kind==="wild")await say(T("wild",{sp:nm(B.foes[0].sp),l:B.foes[0].lvl}));
+ else await say(T("sends",{who:npcName(B.id),sp:nm(B.foes[0].sp)}));
+ await say(T("go",{sp:nm(S.team[0].sp)}),800);
+ let result="";
+ while(!result){renderB();const me=S.team[0],f=B.foes[B.fi];
+  const acts=[{label:()=>T("atk"),cls:"prim",a:"atk"}];
+  if(B.kind==="wild")acts.push({label:()=>T("catch",{n:S.amph}),a:"catch"});
+  acts.push({label:()=>T("teamsw"),a:"team"});
+  if(B.kind==="wild")acts.push({label:()=>T("flee"),a:"flee"});
+  const a=acts[await choose(()=>T("what",{sp:nm(me.sp)})+(B.streak>=2?` <span class="tag hot">${T("streak",{n:B.streak})}</span>`:""),acts)].a;
+  if(a==="atk"){const ok=await askQ();
+   if(ok){B.streak++;const dmg=6+me.lvl+Math.min(B.streak-1,4)*2+Math.floor(Math.random()*3);f.hp=Math.max(0,f.hp-dmg);renderB();anim("foeS","shake");sfx("hit");
+    await say(T("hit",{sp:nm(me.sp),d:dmg})+(B.streak>=2?T("bonus"):""));
+    if(f.hp<=0){const el=$("foeS").firstElementChild;el&&el.classList.add("gone");await say(T("fainted",{sp:nm(f.sp)}));
+     await gainXp(me,f.lvl*(B.kind==="wild"?7:12));
+     B.fi++;if(B.fi>=B.foes.length)result="win";else{renderB();await say(T("sends",{who:npcName(B.id),sp:nm(B.foes[B.fi].sp)}));}}
+   }else{B.streak=0;if(await foeTurn())result="lose";}
+  }else if(a==="catch"){
+   if(S.amph<=0){await next(T("noamph"));continue;}
+   S.amph--;hud();await say(T("throw"),700);anim("foeS","wobble");await wait(1500);
+   const chance=.25+.65*(1-f.hp/f.max);
+   if(Math.random()<chance){sfx("catch");const isNew=!S.caught[f.sp];S.caught[f.sp]=1;S.team.push(mk(f.sp,f.lvl));
+    await next(T("caught",{sp:nm(f.sp)})+(isNew?`<span class="fb ok">${T("newcodex")}${G(SPD[L][f.sp])}</span>`:""));result="caught";}
+   else{await say(T("escaped",{sp:nm(f.sp)}),2000);if(await foeTurn())result="lose";}
+  }else if(a==="team"){const alive=S.team.map((m,i)=>({m,i})).filter(o=>o.m.hp>0&&o.i!==0);
+   if(!alive.length){await next(T("noneready"));continue;}
+   const opts=alive.map(o=>({label:`${nm(o.m.sp)} · ${T("lv")} ${o.m.lvl} · ${o.m.hp}/${maxHp(o.m.lvl)} ${T("hp")}`}));opts.push({label:T("back")});
+   const k=await choose(T("whosend"),opts);if(k<alive.length){S.team.unshift(S.team.splice(alive[k].i,1)[0]);renderB();await say(T("go",{sp:nm(S.team[0].sp)}),800);}
+  }else if(a==="flee"){await say(T("fled"),900);result="flee";}
+ }
+ await endBattle(result);}
+async function foeTurn(){const me=S.team[0],f=B.foes[B.fi];const dmg=Math.round(4+f.lvl*1.2);me.hp=Math.max(0,me.hp-dmg);renderB();anim("meS","shake");
+ await say(T("foeatk",{sp:nm(f.sp),d:dmg}),1100);
+ if(me.hp<=0){await say(T("fainted",{sp:nm(me.sp)}),1100);const i=S.team.findIndex(m=>m.hp>0);
+  if(i<0)return true;S.team.unshift(S.team.splice(i,1)[0]);renderB();await say(T("go",{sp:nm(S.team[0].sp)}),900);}
+ return false;}
+async function gainXp(me,xp){me.xp+=xp;await say(T("xp",{sp:nm(me.sp),n:xp}),900);
+ while(me.xp>=me.lvl*12&&me.lvl<30){me.xp-=me.lvl*12;me.lvl++;me.hp=Math.min(maxHp(me.lvl),me.hp+6);sfx("lvl");renderB();await say(T("lvl",{sp:nm(me.sp),n:me.lvl}),1100);}}
+async function endBattle(r){
+ if(r==="lose"){await next(T("lose"));healAll();S.x=28;S.y=27;S.dir="up";P.rx=S.x;P.ry=S.y;}
+ if(r==="win"&&B.kind!=="wild"){const first=!S.badges[B.id];S.badges[B.id]=1;S.amph+=first?3:0;
+  for(const l of MT(B.id).win)await next(`<b>${npcName(B.id)}:</b> ${l}`);
+  if(first)await next(T("getbadge",{b:MT(B.id).b})+(B.id!=="final"?T("badgeamph",{n:badgeCount()}):"."));
+  if(B.kind==="final"){S.done=true;save();showBattle(false);mode="menu";playTrack("map");return certificate();}}
+ save();showBattle(false);mode="map";hud();playTrack("map");
+ if(r==="win"&&B.kind!=="wild"&&badgeCount()===4&&!S.badges.final)dialog([T("all4")],T("thought"));}
+
+/* =====================================================================
+   HUD, MENÜ, TITEL, SPRACHE
+   ===================================================================== */
+function hud(){if(!S)return;$("hBadges").textContent=T("badges",{n:badgeCount()});$("hAmph").textContent=T("amph",{n:S.amph});}
+function staticTexts(){$("bMenu").textContent=T("menu");const mb=$("bMusic");mb.textContent=musicOn?T("mon"):T("moff");mb.setAttribute("aria-pressed",musicOn);
+ $("padHint").textContent=T("hint");$("dlgMore").textContent=T("more");$("tSub").textContent=T("sub");cv.setAttribute("aria-label",T("map"));
+ $("langSel").value=L;document.querySelectorAll("#tLangs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===L));hud();}
+function setLang(l){if(!LANGS.includes(l))return;L=l;try{localStorage.setItem("numina-lang",l);}catch(e){}
+ document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";staticTexts();
+ if(mode==="title")titleScreen(true);else if(mode==="menu"&&!$("menu").hidden){if(S&&S.done&&$("menu").querySelector(".cert"))certificate();else drawMenu();}
+ else if(mode==="battle"&&B){renderB();refreshView();}}
+let menuTab="team";
+function openMenu(tab){if(mode!=="map")return;mode="menu";held=null;menuTab=tab||menuTab;$("mapWrap").hidden=true;$("menu").hidden=false;drawMenu();}
+function closeMenu(){$("menu").hidden=true;$("mapWrap").hidden=false;mode="map";}
+function stats(){let r=0,w=0;Object.values(S.qs).forEach(s=>{r+=s[0];w+=s[1];});return{r,w};}
+const mastered=x=>{const s=S.qs[x.id];return s&&s[0]>0&&s[0]>=s[1];};
+function drawMenu(){const tabs=[["team",T("tteam")],["codex",T("tcodex")],["lern",T("tlearn")],["hilfe",T("thelp")]];
+ let h=`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${k===menuTab}" data-tab="${k}">${l}</button>`).join("")}<button class="x" data-close="1">${T("tclose")}</button></div>`;
+ if(menuTab==="team"){h+=`<h2>${T("team_t")}</h2><p class="note">${T("team_n")}</p><div class="grid">`+S.team.map((m,i)=>`<div class="mon ${i===0?"lead":""}">${svg(m.sp)}<b>${nm(m.sp)}</b>${T("lv")} ${m.lvl} · ${m.hp}/${maxHp(m.lvl)} ${T("hp")}<br><span class="tag">${topic(SP[m.sp].t)}</span>${i>0?`<br><button data-lead="${i}">${T("tofront")}</button>`:`<br><small>${T("first")}</small>`}</div>`).join("")+`</div>`;}
+ if(menuTab==="codex"){const n=Object.keys(S.caught).length;h+=`<h2>${T("codex_t",{n,m:ORDER.length})}</h2><div class="grid">`+ORDER.map(k=>S.caught[k]?`<div class="mon">${svg(k)}<b>${SP[k].n}</b><span class="tag">${topic(SP[k].t)}</span><p>${G(SPD[L][k])}</p></div>`:`<div class="mon unk">${svg(k)}<b>${S.seen[k]?SP[k].n:"???"}</b><p>${S.seen[k]?T("seen"):T("unseen")}</p></div>`).join("")+`</div>`;}
+ if(menuTab==="lern"){const st=stats(),tot=st.r+st.w;
+  h+=`<h2>${T("learn_t")}</h2><p>${tot?T("learn_sum",{t:tot,r:st.r,p:Math.round(st.r/tot*100)}):T("learn_none")}</p>`;
+  TOPIC_KEYS.forEach(t=>{const all=Q.filter(x=>x.t===t),r=all.filter(mastered).length;h+=`<div class="bar"><span>${topic(t)}</span><span class="t"><i style="width:${Math.round(r/all.length*100)}%"></i></span><span>${r}/${all.length}</span></div>`;});
+  const ar=Q.filter(mastered).length;
+  h+=`<div class="bar"><span><b>${T("total")}</b></span><span class="t"><i style="width:${Math.round(ar/Q.length*100)}%;background:var(--terra)"></i></span><span>${ar}/${Q.length}</span></div><p class="note">${T("learn_note")}</p>`;
+  const weak=Q.filter(x=>{const s=S.qs[x.id];return s&&s[1]>s[0];}).slice(0,8);
+  if(weak.length)h+=`<h2 style="margin-top:14px">${T("review_t")}</h2><ul class="wl">`+weak.map(x=>{const[qs,qo,qe]=qText(x);return`<li><b>${qs}</b><br>${typeof qo==="string"?(qo==="R"?T("tfr"):T("tff"))+".":T("answer")+" "+qo[0]+"."} ${qe}</li>`;}).join("")+`</ul>`;}
+ if(menuTab==="hilfe"){h+=`<h2>${T("help_t")}</h2><ul class="wl">${T("help").map(s=>`<li>${s}</li>`).join("")}</ul><p class="note">${T("saved")}</p><div class="confirm" id="resetBox"><button class="big gold" data-reset="1">${T("reset")}</button></div>`;}
+ $("menu").innerHTML=h;}
+$("menu").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.tab){menuTab=t.dataset.tab;drawMenu();}
+ else if(t.dataset.close)closeMenu();
+ else if(t.dataset.lead){const i=+t.dataset.lead;S.team.unshift(S.team.splice(i,1)[0]);save();drawMenu();}
+ else if(t.dataset.reset){$("resetBox").innerHTML=`${T("really")} <button class="big gold" data-reset2="1">${T("yes")}</button><button class="big" data-tab="hilfe">${T("no")}</button>`;}
+ else if(t.dataset.reset2){try{localStorage.removeItem(KEY);}catch(err){}S=null;$("menu").hidden=true;$("hud").hidden=true;mode="title";titleScreen();}
+ else if(t.id==="certGo"){$("menu").hidden=true;$("mapWrap").hidden=false;mode="map";hud();}});
+function certificate(){$("mapWrap").hidden=true;$("menu").hidden=false;const st=stats(),tot=st.r+st.w;
+ $("menu").innerHTML=`<div class="cert"><p class="laurel">${MT("final").b}</p><h2>${T("cert_h")}</h2><p>${T("cert_p")}</p><p>${T("cert_s",{r:st.r,t:tot,p:tot?Math.round(st.r/tot*100):0,c:Object.keys(S.caught).length,m:ORDER.length})}</p><p class="note">${T("cert_n")}</p><div class="confirm"><button class="big" id="certGo">${T("cont2")}</button></div></div>`;}
+let titleStage="start";
+function titleScreen(keep){$("title").hidden=false;$("mapWrap").hidden=true;$("battle").hidden=true;mode="title";if(!keep)titleStage="start";const saved=load();
+ if(titleStage==="starter"){$("titleBody").innerHTML=`<h2>${T("starter")}</h2><div class="starters">${["lupino","testudix","aquarill"].map(k=>`<button class="starter" data-sp="${k}">${svg(k)}<b>${SP[k].n}</b><small>${topic(SP[k].t)}</small></button>`).join("")}</div>`;
+  $("titleBody").querySelectorAll(".starter").forEach(b=>b.onclick=()=>{S=fresh(b.dataset.sp);save();start(true);});return;}
+ $("titleBody").innerHTML=`<div class="row">${saved?`<button class="big" id="tCont">${T("cont",{n:BADGE_IDS.filter(b=>saved.badges[b]).length})}</button>`:""}<button class="big gold" id="tNew">${T("newgame")}</button></div><p class="note" style="margin-top:14px">${T("tnote")}</p>`;
+ if(saved)$("tCont").onclick=()=>{S=saved;start();};
+ $("tNew").onclick=()=>{titleStage="starter";titleScreen(true);};}
+function start(isNew){$("title").hidden=true;$("hud").hidden=false;$("mapWrap").hidden=false;P.rx=S.x;P.ry=S.y;mode="map";hud();if(musicOn)playTrack("map");
+ if(isNew)dialog(fill(TK("intro"))({sp:nm(S.team[0].sp)}),T("narrator"));}
+
+/* =====================================================================
+   EINGABE
+   ===================================================================== */
+const KEYS={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"};
+document.addEventListener("keydown",e=>{
+ if(e.target&&e.target.tagName==="SELECT")return;
+ if(mode==="map"&&KEYS[e.key]){held=KEYS[e.key];e.preventDefault();}
+ else if((mode==="map"||mode==="dialog")&&(e.key===" "||e.key==="Enter")){e.preventDefault();interact();}
+ else if(mode==="dialog"&&KEYS[e.key]){e.preventDefault();}
+ else if(mode==="map"&&(e.key==="m"||e.key==="M")){openMenu();}
+ else if(mode==="menu"&&e.key==="Escape"&&$("menu").querySelector("[data-close]")){closeMenu();}
+ else if(mode==="battle"&&chooseResolve){const n=parseInt(e.key,10);if(n>=1&&n<=chooseOpts.length){e.preventDefault();const r=chooseResolve;chooseResolve=null;r(n-1);}}
+});
+document.addEventListener("keyup",e=>{if(KEYS[e.key]&&held===KEYS[e.key])held=null;});
+document.querySelectorAll(".dpad button").forEach(b=>{const d=b.dataset.d;
+ b.addEventListener("pointerdown",e=>{e.preventDefault();if(mode==="dialog"){advance();return;}held=d;b.setPointerCapture&&b.setPointerCapture(e.pointerId);});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>{if(held===d)held=null;}));});
+$("bA").addEventListener("click",interact);
+$("dlg").addEventListener("click",()=>{if(mode==="dialog")advance();});
+$("bMenu").addEventListener("click",()=>{if(mode==="menu")closeMenu();else openMenu();});
+$("bMusic").addEventListener("click",toggleMusic);
+$("langSel").addEventListener("change",e=>setLang(e.target.value));
+document.querySelectorAll("#tLangs button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
+window.addEventListener("blur",()=>held=null);
+
+setLang(L);titleScreen();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
